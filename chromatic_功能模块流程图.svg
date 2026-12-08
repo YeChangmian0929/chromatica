@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="990" viewBox="0 0 1160 990" role="img" aria-labelledby="title desc" font-family="PingFang SC, Microsoft YaHei, sans-serif"><title id="title">V1.0 系统模块与入口</title><desc id="desc">分为工作台、项目准备、视频制作和交付。虚线业务关系见可编辑图源。</desc><rect width="1160" height="990" fill="#f5f8f5"/>
+<text x="48" y="50" font-size="16" font-weight="650" fill="#365550">CHROMATIC    /    短视频代运营     ·     V1.0</text>
+<text x="48" y="99" font-size="38" font-weight="700" fill="#193f38">系统模块与入口</text>
+<text x="48" y="134" font-size="19" font-weight="450" fill="#365550">从工作台进入项目，沿脚本、素材、成片找到同一条任务，再核对实际交付。</text>
+<text x="48" y="180" font-size="17" font-weight="700" fill="#277568">01</text>
+<text x="88" y="180" font-size="23" font-weight="690" fill="#193f38">进入工作台</text>
+<text x="395" y="180" font-size="16" font-weight="450" fill="#365550">按当前岗位查看项目和待办。</text>
+<g data-node="W"><rect x="48" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="66" y="240" font-size="23" font-weight="660" fill="#204e43">我的待办</text>
+<text x="66" y="272" font-size="15" font-weight="450" fill="#365550">查看任务、拍摄安排和发布计划。</text>
+<text x="66" y="298" font-size="15" font-weight="450" fill="#365550">模特招募默认进入模特档案。</text>
+</g>
+<g data-node="P"><rect x="409" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="427" y="240" font-size="23" font-weight="660" fill="#204e43">项目列表与立项</text>
+<text x="427" y="272" font-size="15" font-weight="450" fill="#365550">内容主管、业务负责人可立项。</text>
+<text x="427" y="298" font-size="15" font-weight="450" fill="#365550">项目记录负责人、周期和交付目标。</text>
+</g>
+<g data-node="A"><rect x="770" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="788" y="240" font-size="23" font-weight="660" fill="#204e43">人员管理</text>
+<text x="788" y="272" font-size="15" font-weight="450" fill="#365550">维护团队、汇报关系和权限角色。</text>
+<text x="788" y="298" font-size="15" font-weight="450" fill="#365550">菜单可见范围随账号变化。</text>
+</g>
+<text x="48" y="366" font-size="17" font-weight="700" fill="#277568">02</text>
+<text x="88" y="366" font-size="23" font-weight="690" fill="#193f38">准备项目资料</text>
+<text x="395" y="366" font-size="16" font-weight="450" fill="#365550">资料可复用，归属与权限分别维护。</text>
+<g data-node="D"><rect x="48" y="387" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="66" y="426" font-size="23" font-weight="660" fill="#204e43">项目资料</text>
+<text x="66" y="458" font-size="15" font-weight="450" fill="#365550">从共享品牌目录选择拍摄产品。</text>
+<text x="66" y="484" font-size="15" font-weight="450" fill="#365550">有飞书附件时，在产品下方打开。</text>
+</g>
+<g data-node="M"><rect x="409" y="387" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="427" y="426" font-size="23" font-weight="660" fill="#204e43">模特档案</text>
+<text x="427" y="458" font-size="15" font-weight="450" fill="#365550">招募提交档案，主管按团队审核。</text>
+<text x="427" y="484" font-size="15" font-weight="450" fill="#365550">安排拍摄时只可选择已通过档案。</text>
+</g>
+<g data-node="H"><rect x="770" y="387" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="788" y="426" font-size="23" font-weight="660" fill="#204e43">爆款视频</text>
+<text x="788" y="458" font-size="15" font-weight="450" fill="#365550">收录脚本对标及直接提交的视频。</text>
+<text x="788" y="484" font-size="15" font-weight="450" fill="#365550">参考视频不算发布或交付。</text>
+</g>
+<text x="48" y="552" font-size="17" font-weight="700" fill="#277568">03</text>
+<text x="88" y="552" font-size="23" font-weight="690" fill="#193f38">跟进一条制作任务</text>
+<text x="395" y="552" font-size="16" font-weight="450" fill="#365550">从项目进度进入任务；三个库按项目归集内容。</text>
+<g data-node="S"><rect x="48" y="573" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="66" y="612" font-size="23" font-weight="660" fill="#204e43">脚本与脚本库</text>
+<text x="66" y="644" font-size="15" font-weight="450" fill="#365550">首稿建任务；项目负责人审脚本。</text>
+<text x="66" y="670" font-size="15" font-weight="450" fill="#365550">脚本卡进库，侧栏不另设入口。</text>
+</g>
+<text x="390" y="645" font-size="17" font-weight="600" fill="#376b5c">→</text>
+<g data-node="R"><rect x="409" y="573" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="427" y="612" font-size="23" font-weight="660" fill="#204e43">拍摄与素材库</text>
+<text x="427" y="644" font-size="15" font-weight="450" fill="#365550">从任务、待拍摄列表或排期回传。</text>
+<text x="427" y="670" font-size="15" font-weight="450" fill="#365550">一次回传算一份，库内可查镜头。</text>
+</g>
+<text x="751" y="645" font-size="17" font-weight="600" fill="#376b5c">→</text>
+<g data-node="F"><rect x="770" y="573" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="788" y="612" font-size="23" font-weight="660" fill="#204e43">剪辑与成片库</text>
+<text x="788" y="644" font-size="15" font-weight="450" fill="#365550">草稿不入库；提交后按版本审核。</text>
+<text x="788" y="670" font-size="15" font-weight="450" fill="#365550">任务编导初审，项目负责人二审。</text>
+</g>
+<text x="48" y="738" font-size="17" font-weight="700" fill="#277568">04</text>
+<text x="88" y="738" font-size="23" font-weight="690" fill="#193f38">核对发布与交付</text>
+<text x="395" y="738" font-size="16" font-weight="450" fill="#365550">二审通过到待发布，登记实发后才增加交付。</text>
+<g data-node="L"><rect x="48" y="759" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="66" y="798" font-size="23" font-weight="660" fill="#204e43">发布计划与账号</text>
+<text x="66" y="830" font-size="15" font-weight="450" fill="#365550">待办编辑已有计划；账号授权为模拟。</text>
+<text x="66" y="856" font-size="15" font-weight="450" fill="#365550">改计划、改账号都不产生交付。</text>
+</g>
+<g data-node="U"><rect x="409" y="759" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
+<text x="427" y="798" font-size="23" font-weight="660" fill="#204e43">登记实际发布</text>
+<text x="427" y="830" font-size="15" font-weight="450" fill="#365550">任务编导或管理范围内的管理岗</text>
+<text x="427" y="856" font-size="15" font-weight="450" fill="#365550">登记该成片的实发时间及链接。</text>
+</g>
+<g data-node="B"><rect x="770" y="759" width="340" height="125" rx="12" fill="#e8f2eb" stroke="#adc4ba"/>
+<text x="788" y="798" font-size="23" font-weight="660" fill="#204e43">项目进度与数据效果</text>
+<text x="788" y="830" font-size="15" font-weight="450" fill="#365550">按实发成片核对目标；按期看表现。</text>
+<text x="788" y="856" font-size="15" font-weight="450" fill="#365550">效果指标使用演示数据。</text>
+</g>
+<path d="M48 920 H1112" fill="none" stroke="#b7c8bf"/>
+<text x="48" y="954" font-size="16" font-weight="450" fill="#365550">权限按项目、任务及审核轮次判定。业务负责人可在下属项目登记实发，不能编辑该项目的发布计划。</text>
+</svg>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Chromatic · 版本聚合页</title>
+  <style>
+    :root{color-scheme:dark;--ink:#f6eff7;--muted:#b9b5c3;--pink:#ff9dd5;--line:#393943;--panel:#19191f}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#231925 0,transparent 45%),#0b0b12;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    h1,h2,h3,p,dl,dd{margin:0}svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .wrap{--gutters:48px;width:min(calc((100% - var(--gutters)) * .8),752px);margin-inline:auto}
+    .mast{background:#000;border-bottom:1px solid #323038}.mast .wrap{display:flex;align-items:center;gap:18px;min-height:60px}.mast img{width:160px;height:auto;display:block}.mast span{border-left:1px solid #4e4952;padding-left:18px;color:#c9c3ce;font-size:13px}
+    .skip{position:absolute;left:12px;top:-80px;z-index:2;background:#fff;color:#19191f;padding:10px 16px}.skip:focus{top:8px}
+    main{padding-bottom:36px}.intro{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:106px;padding:18px 102px 18px 0}
+    .intro img{position:absolute;z-index:-1;right:8px;width:88px;height:88px;object-fit:contain;transform:rotate(-11deg)}
+    .eyebrow,.number,.kind{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+    .eyebrow{color:#d4add1;letter-spacing:.16em;font-size:11px;font-weight:600}.eyebrow::before{content:"";display:inline-block;width:22px;height:2px;margin:0 9px 3px 0;background:var(--pink)}
+    h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.035em;line-height:1.22;margin-top:5px}
+    .release{padding:14px 20px;background:var(--panel);border:1px solid #49434c;border-top-color:#716071;border-radius:12px;margin-bottom:10px}
+    .version{display:flex;align-items:center;gap:10px}.version h2{font:600 24px/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.05em}
+    .badge{border:1px solid #725067;border-radius:99px;background:#382632;color:#ffc5e6;padding:1px 8px;font-size:12px;font-weight:600}
+    .lede{margin-top:5px;color:#d0ccd4;font-size:14px}
+    .lede-end{white-space:nowrap}.role-toggle{display:inline-grid;place-items:center;vertical-align:middle;margin-inline-start:2px;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:#f2b9db;cursor:pointer}
+    .role-toggle:hover{background:#392c36}.role-toggle svg{width:16px;height:16px}.role-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+    .details{margin:5px 0 8px}.details>div{display:grid;grid-template-columns:22px 92px minmax(0,1fr);gap:7px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+    dt{display:contents}dt strong{font-size:14px;font-weight:600}.number{color:#b5a4b5;font-size:12px}dd{color:#d1cdd7;font-size:14px}
+    .entries{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+    .entry{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:36px;padding:5px 11px;border:1px solid #77717d;border-radius:7px;background:#23232b;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+    .entry:hover{background:#30303a;border-color:#bbb4c2}.entry.primary{color:#281422;border-color:#ffd3eb;background:linear-gradient(175deg,#ffdbef,#ffb5df 52%,#ee9aca)}.entry.primary:hover{background:#ffd1e9}
+    .entry svg{width:16px;height:16px;flex:none}.entry .arrow{width:12px;height:12px}.kind{font-size:11px;font-weight:500;color:#c4becd}.primary .kind{color:#57334b}
+    :is(a,.role-toggle):focus-visible{outline:2px solid #c7c3ff;outline-offset:2px}
+    @media(max-width:560px){.wrap{--gutters:28px}.mast .wrap{min-height:52px;gap:10px}.mast img{width:min(156px,50%)}.mast span{padding-left:10px;font-size:12px}
+      .intro{min-height:86px;padding:14px 76px 14px 0}.intro img{right:3px;width:64px;height:64px}
+      .release{padding:12px}.details>div{grid-template-columns:74px minmax(0,1fr);gap:6px}.details .number{display:none}
+      .entry{min-height:44px;padding:5px 6px;gap:4px}.entry .kind,.entry .arrow{display:none}}
+    @media(max-width:410px){.entry{padding-inline:3px;gap:3px}.entries{gap:4px}}
+    @media(max-width:374px){.entry{padding-inline:5px}.entry svg{display:none}}
+    @media(pointer:coarse),(max-width:560px){.entry{min-height:44px}.role-toggle{width:44px;height:44px}}
+    @media(forced-colors:active){.badge,.entry,.release{border-color:CanvasText}.intro img{visibility:hidden}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#versions">跳到版本列表</a>
+  <div class="mast"><div class="wrap"><img src="UI风格/资产/CHROMATICA-黑底粉铬标志.png" width="1004" height="160" alt="Chromatica"><span>短视频代运营</span></div></div>
+  <main class="wrap" id="versions" tabindex="-1">
+    <header class="intro">
+      <p class="eyebrow" lang="en">RELEASE NOTES</p>
+      <h1>版本发布记录</h1>
+      <img src="UI风格/资产/粉铬折环.webp" width="131" height="131" alt="">
+    </header>
+    <!-- 新版排在已有版本前；历史版本保留自己的简介和资料入口。 -->
+    <article class="release" id="v1-0" aria-labelledby="v1-0-title">
+      <header class="release-head">
+        <div class="version"><h2 id="v1-0-title">V1.0</h2><span class="badge">当前版本</span></div>
+        <p class="lede">支持 6 个权限角色，覆盖品牌与项目管理、视频制作审核和模特<span class="lede-end">建档。<button type="button" class="role-toggle" aria-label="V1.0 角色与功能" aria-expanded="false" aria-controls="roles-v1-0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button></span></p>
+      </header>
+        <dl class="details" id="roles-v1-0" hidden>
+          <div><dt><span class="number" aria-hidden="true">01</span><strong>内容主管</strong></dt><dd>创建和管理品牌、项目；审核脚本和模特档案，负责成片二审。</dd></div>
+          <div><dt><span class="number" aria-hidden="true">02</span><strong>编导</strong></dt><dd>上传脚本，管理本人负责的视频制作任务，负责成片初审。</dd></div>
+          <div><dt><span class="number" aria-hidden="true">03</span><strong>拍摄</strong></dt><dd>设置拍摄安排，回传拍摄素材。</dd></div>
+          <div><dt><span class="number" aria-hidden="true">04</span><strong>剪辑</strong></dt><dd>下载拍摄素材，上传成片。</dd></div>
+          <div><dt><span class="number" aria-hidden="true">05</span><strong>模特招募</strong></dt><dd>创建模特档案。</dd></div>
+          <div><dt><span class="number" aria-hidden="true">06</span><strong>业务负责人</strong></dt><dd>本人项目与内容主管同权；在下属主管项目可查看进度、设置拍摄排期、上传和下载素材、上传成片、登记实际发布。</dd></div>
+        </dl>
+      <nav class="entries" aria-label="V1.0 版本资料">
+        <a class="entry primary" href="chromatic_V1.0_Demo.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M9 21h6m-3-3v3m-2-13 5 3-5 3z"/></svg><span>演示原型</span><span class="kind" lang="en">Demo</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        <a class="entry" href="chromatic_V1.0_PRD.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8l-5-5zm0 0v5h5M8 12h8m-8 4h6"/></svg><span>需求文档</span><span class="kind" lang="en">PRD</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        <a class="entry" href="视频制作任务流程图/流程图总览.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="5" rx="1"/><rect x="2" y="16" width="7" height="5" rx="1"/><rect x="15" y="16" width="7" height="5" rx="1"/><path d="M12 7.5v4m-6.5 4.5v-4.5h13V16"/></svg><span>流程图</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+      </nav>
+    </article>
+  </main>
+  <script>
+    document.querySelectorAll('.role-toggle').forEach(button => {
+      const roles = document.getElementById(button.getAttribute('aria-controls'));
+      button.addEventListener('click', () => {
+        roles.hidden = !roles.hidden;
+        button.setAttribute('aria-expanded', String(!roles.hidden));
+      });
+    });
+  </script>
+</body>
+</html>

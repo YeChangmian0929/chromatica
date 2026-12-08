@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1446" viewBox="0 0 1160 1446" role="img" aria-labelledby="title desc" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+<title id="title">脚本版本与审核</title><desc id="desc">首传链接建立 V1，审核时留档。更新前检查负责人、全部现存版本的审核结论和链接权限。首份素材前新版待审；从待剪辑起，拍摄后补传 · 不送审。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#357768" stroke-width="1.5"/></marker></defs>
+<rect width="1160" height="1446" fill="#F7F9F6"/><rect width="1160" height="7" fill="#156B60"/>
+<text x="48" y="53" fill="#156B60" font-size="17" font-weight="650">CHROMATIC   /   视频制作</text>
+<text x="962" y="53" fill="#415A58" font-size="17" font-weight="550">流程图   03 / 04</text>
+<text x="48" y="110" fill="#172E33" font-size="42" font-weight="700">脚本版本与审核</text>
+<text x="49" y="151" fill="#415A58" font-size="20" font-weight="400">静态演示留存示例文本；真实飞书文件需通过已授权的本机服务校验、导出。原文修改不增版。</text>
+<text x="48" y="218" fill="#156B60" font-size="18" font-weight="650">01</text>
+<text x="96" y="218" fill="#172E33" font-size="26" font-weight="650">从首稿到第一次留档</text>
+<rect x="48" y="246" width="316" height="134" rx="12" fill="#fff" stroke="#CBD9D4"/>
+<text x="68" y="281" fill="#172E33" font-size="23" font-weight="650">提交飞书链接</text>
+<text x="68" y="311" fill="#415A58" font-size="17" font-weight="400">查验连接身份的查看和导出权。</text>
+<text x="68" y="334" fill="#415A58" font-size="17" font-weight="400">缺任一项或无法核实：弹窗，</text>
+<text x="68" y="357" fill="#415A58" font-size="17" font-weight="400">不建立任务。</text>
+<rect x="422" y="246" width="316" height="134" rx="12" fill="#fff" stroke="#CBD9D4"/>
+<text x="442" y="281" fill="#172E33" font-size="23" font-weight="650">V1 待审核</text>
+<text x="442" y="311" fill="#415A58" font-size="17" font-weight="400">同一任务、同一飞书文档。</text>
+<text x="442" y="334" fill="#415A58" font-size="17" font-weight="400">反复改正文或编辑脚本信息，</text>
+<text x="442" y="357" fill="#415A58" font-size="17" font-weight="400">都不增加版本。</text>
+<rect x="796" y="246" width="316" height="134" rx="12" fill="#fff" stroke="#CBD9D4"/>
+<text x="816" y="281" fill="#172E33" font-size="23" font-weight="650">项目负责人审核</text>
+<text x="816" y="311" fill="#415A58" font-size="17" font-weight="400">通过、驳回都先校验并导出。</text>
+<text x="816" y="334" fill="#415A58" font-size="17" font-weight="400">留档和结论一起保存；失败时</text>
+<text x="816" y="357" fill="#415A58" font-size="17" font-weight="400">保持待审，可重试。</text>
+<path d="M368 313 H414" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M742 313 H788" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="449" fill="#156B60" font-size="18" font-weight="650">02</text>
+<text x="96" y="449" fill="#172E33" font-size="26" font-weight="650">“提交更新”什么时候可以点？</text>
+<text x="49" y="481" fill="#415A58" font-size="18" font-weight="400">按顺序判断。任一项不满足，按钮置灰，悬停显示第一个原因。</text>
+<rect x="48" y="513" width="500" height="86" rx="12" fill="#F0F5F1" stroke="#CBD9D4"/>
+<rect x="664" y="513" width="448" height="86" rx="12" fill="#F6F4EE" stroke="#DED9CA"/>
+<text x="69" y="551" fill="#156B60" font-size="21" font-weight="650">1</text>
+<text x="108" y="551" fill="#172E33" font-size="23" font-weight="650">当前账号是负责人？</text>
+<text x="108" y="578" fill="#415A58" font-size="17" font-weight="400">所属项目负责人，或这条任务的编导。</text>
+<path d="M550 560 H653" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
+<text x="586" y="551" fill="#415A58" font-size="16" font-weight="600">否</text>
+<text x="683" y="549" fill="#77561D" font-size="20" font-weight="650">置灰  ·  请负责人操作</text>
+<text x="683" y="577" fill="#415A58" font-size="16" font-weight="400">内容主管能审核，不因此获得更新权。</text>
+<path d="M86 600 v25" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="103" y="621" fill="#156B60" font-size="15" font-weight="550">是</text>
+<rect x="48" y="633" width="500" height="86" rx="12" fill="#F0F5F1" stroke="#CBD9D4"/>
+<rect x="664" y="633" width="448" height="86" rx="12" fill="#F6F4EE" stroke="#DED9CA"/>
+<text x="69" y="671" fill="#156B60" font-size="21" font-weight="650">2</text>
+<text x="108" y="671" fill="#172E33" font-size="23" font-weight="650">所有现存版本都已审核？</text>
+<text x="108" y="698" fill="#415A58" font-size="17" font-weight="400">每一版都须已通过或已驳回。</text>
+<path d="M550 680 H653" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
+<text x="586" y="671" fill="#415A58" font-size="16" font-weight="600">否</text>
+<text x="683" y="669" fill="#77561D" font-size="20" font-weight="650">置灰  ·  不能新增版本</text>
+<text x="683" y="697" fill="#415A58" font-size="16" font-weight="400">待审、历史未审核、拍摄后补传版均会阻止新增。</text>
+<path d="M86 720 v25" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="103" y="741" fill="#156B60" font-size="15" font-weight="550">是</text>
+<rect x="48" y="753" width="500" height="86" rx="12" fill="#F0F5F1" stroke="#CBD9D4"/>
+<rect x="664" y="753" width="448" height="86" rx="12" fill="#F6F4EE" stroke="#DED9CA"/>
+<text x="69" y="791" fill="#156B60" font-size="21" font-weight="650">3</text>
+<text x="108" y="791" fill="#172E33" font-size="23" font-weight="650">已关联飞书文档？</text>
+<text x="108" y="818" fill="#415A58" font-size="17" font-weight="400">任务有可沿用的飞书文档链接。</text>
+<path d="M550 800 H653" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
+<text x="586" y="791" fill="#415A58" font-size="16" font-weight="600">否</text>
+<text x="683" y="789" fill="#77561D" font-size="20" font-weight="650">置灰  ·  先去「编辑」补齐链接</text>
+<text x="683" y="817" fill="#415A58" font-size="16" font-weight="400">保存链接后，再回到脚本主行。</text>
+<path d="M86 840 v25" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="103" y="861" fill="#156B60" font-size="15" font-weight="550">是</text>
+<rect x="48" y="874" width="1064" height="76" rx="12" fill="#DBEBE4" stroke="#A8C9BB"/>
+<text x="72" y="907" fill="#156B60" font-size="23" font-weight="650">负责人点击「重新提审」或「补传脚本」</text>
+<text x="72" y="934" fill="#415A58" font-size="17" font-weight="400">系统不比较正文是否修改；继续用同一飞书链接。</text>
+<text x="48" y="1018" fill="#156B60" font-size="18" font-weight="650">03</text>
+<text x="96" y="1018" fill="#172E33" font-size="26" font-weight="650">点击之后：复核飞书授权，再保存新版</text>
+<rect x="48" y="1044" width="510" height="124" rx="12" fill="#FFF8EB" stroke="#E1CEAA"/>
+<text x="70" y="1080" fill="#77561D" font-size="22" font-weight="650">校验失败或信息已变</text>
+<text x="70" y="1110" fill="#415A58" font-size="17" font-weight="400">无法查看或导出：弹窗说明，不创建版本。</text>
+<text x="70" y="1136" fill="#415A58" font-size="17" font-weight="400">保存时版本、负责人等已变：拒绝过期或重复提交。</text>
+<rect x="590" y="1044" width="522" height="124" rx="12" fill="#E8F2EB" stroke="#BAD1C4"/>
+<text x="612" y="1080" fill="#156B60" font-size="22" font-weight="650">校验及保存成功</text>
+<text x="612" y="1110" fill="#415A58" font-size="17" font-weight="400">首份素材前，新版待审核；保留 V1 留档。</text>
+<text x="612" y="1136" fill="#415A58" font-size="17" font-weight="400">待剪辑起：拍摄后补传 · 不送审，制作进度不变。</text>
+<text x="48" y="1232" fill="#156B60" font-size="18" font-weight="650">04</text>
+<text x="96" y="1232" fill="#172E33" font-size="26" font-weight="650">同一版本：查看、更正和下载</text>
+<path d="M48 1250 H1112" fill="none" stroke="#D4DFD9" stroke-width="2"/>
+<text x="48" y="1278" fill="#156B60" font-size="19" font-weight="650">预览</text>
+<text x="178" y="1278" fill="#172E33" font-size="18" font-weight="400">首次审核后当前飞书页面保持原位；重新进入、新开或整页刷新才读取本版留档。</text>
+<path d="M48 1306 H1112" fill="none" stroke="#D4DFD9" stroke-width="2"/>
+<text x="48" y="1334" fill="#156B60" font-size="19" font-weight="650">重新审核</text>
+<text x="178" y="1334" fill="#172E33" font-size="18" font-weight="400">点击已通过／已驳回，带出上次结论和意见。每次提交新增记录，不重存文件、不增版。</text>
+<path d="M48 1362 H1112" fill="none" stroke="#D4DFD9" stroke-width="2"/>
+<text x="48" y="1390" fill="#156B60" font-size="19" font-weight="650">主行下载</text>
+<text x="178" y="1390" fill="#172E33" font-size="18" font-weight="400">V2 待审时仍下载 V1；更正 V1 不会产生 V3。V2 审核留档后，主行才下载 V2。</text>
+</svg>

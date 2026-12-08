@@ -1,0 +1,199 @@
+"""从同一份 Markdown 正文导出 Word 和可离线阅读的网页。用法：python3 工具/导出PRD.py"""
+from pathlib import Path
+from html import escape
+import re
+from urllib.parse import quote
+from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.shared import Cm, Pt, RGBColor
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "chromatic_V1.0_PRD.md"
+doc = Document()
+sec = doc.sections[0]
+sec.page_width, sec.page_height = Cm(21), Cm(29.7)
+sec.left_margin, sec.right_margin = Cm(2.05), Cm(2.05)
+sec.top_margin, sec.bottom_margin = Cm(1.85), Cm(1.75)
+sec.footer_distance = Cm(.85)
+doc.core_properties.title = SOURCE.read_text().splitlines()[0].removeprefix("# ")
+doc.core_properties.subject = "版本范围、页面与业务规则、验收条件及待决事项"
+doc.core_properties.author = "CHROMATIC"
+
+def font(style, size, color="25292D", bold=False):
+    style.font.name = "Arial"
+    style.font.size, style.font.bold = Pt(size), bold
+    style.font.color.rgb = RGBColor.from_string(color)
+    faces=style._element.get_or_add_rPr().rFonts
+    for k in list(faces.attrib):
+        if "theme" in k.lower(): del faces.attrib[k]
+    faces.set(qn("w:eastAsia"), "PingFang SC")
+
+normal = doc.styles["Normal"]
+font(normal, 10.5)
+normal.paragraph_format.space_after = Pt(7)
+normal.paragraph_format.line_spacing = Pt(16)
+for name, size in [("Title",21), ("Heading 1",18), ("Heading 2",13)]:
+    style = doc.styles[name]
+    font(style, size, "000000", True)
+    style.paragraph_format.space_before = Pt({"Title":0, "Heading 1":15, "Heading 2":9}[name])
+    style.paragraph_format.space_after = Pt(12 if name == "Title" else 7)
+    style.paragraph_format.keep_with_next = True
+    style.paragraph_format.line_spacing = Pt(size * 1.45)
+    pr = style._element.get_or_add_pPr()
+    b = pr.find(qn("w:pBdr"))
+    if b is not None: pr.remove(b)
+for name, size, col in [("文档元信息",10,"53606B"),("矩阵正文",9.6,"232930"),("页脚信息",8.5,"56616D")]:
+    st = doc.styles.add_style(name,WD_STYLE_TYPE.PARAGRAPH)
+    st.base_style = normal
+    font(st,size,col)
+    st.paragraph_format.space_after = Pt(0 if name!="文档元信息" else 15)
+    st.paragraph_format.line_spacing = Pt(14 if name == "矩阵正文" else 15)
+def element(tag, **attrs):
+    e=OxmlElement("w:"+tag)
+    for k,v in attrs.items():e.set(qn("w:"+k),str(v))
+    return e
+def add_link(para, title, dest):
+    link=element("hyperlink")
+    if dest.startswith("#"):
+        link.set(qn("w:anchor"),dest[1:].replace("-","_"))
+    else:
+        url=quote(dest, safe="/:?#=&%")
+        rid=para.part.relate_to(url,RT.HYPERLINK,is_external=True)
+        link.set(qn("r:id"),rid)
+    r=element("r"); pr=element("rPr")
+    pr.append(element("color", val="25577A"));pr.append(element("u", val="single"))
+    r.append(pr);tx=element("t");tx.text=title;r.append(tx);link.append(r);para._p.append(link)
+def inline_parts(s):
+    for part in re.split(r'(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))',s):
+        if not part:continue
+        m=re.fullmatch(r'\[([^\]]+)\]\(([^)]+)\)',part)
+        if m:yield "link",m[1],m[2]
+        elif part.startswith("**") and part.endswith("**"):yield "bold",part[2:-2],None
+        else:yield "text",part,None
+def inline(para, s):
+    for kind,value,dest in inline_parts(s):
+        if kind=="link":add_link(para,value,dest)
+        elif kind=="bold":para.add_run(value).bold=True
+        else:para.add_run(value)
+def web_inline(s):
+    parts=[]
+    for kind,value,dest in inline_parts(s):
+        value=escape(value)
+        if kind=="link":value=f'<a href="{escape(dest,quote=True)}">{value}</a>'
+        elif kind=="bold":value=f'<strong>{value}</strong>'
+        else:value=re.sub(r'`([^`]+)`',r'<code>\1</code>',value)
+        parts.append(value)
+    return ''.join(parts)
+def web_table(rows):
+    def row(cells,tag):
+        attr=' scope="col"' if tag=='th' else ''
+        return '<tr>'+''.join(f'<{tag}{attr}>{web_inline(c)}</{tag}>' for c in cells)+'</tr>'
+    label=escape('、'.join(rows[0]))
+    return (f'<div class="table-wrap" role="region" tabindex="0" aria-label="{label}"><table><thead>'
+            +row(rows[0],'th')+'</thead><tbody>'+''.join(row(r,'td') for r in rows[1:])+'</tbody></table></div>')
+def add_table(rows):
+    header = rows[0]
+    widths={"想核对什么":[.32,.42,.26],"展示层级":[.22,.36,.42],"谁的问题":[.26,.45,.29],"对象":[.20,.32,.48],"操作":[.27,.38,.35],
+      "岗位":[.19,.81],"编导操作":[.27,.73],"创建／编辑字段":[.29,.71],"产品资料分组":[.24,.76],"当前状态":[.25,.38,.37],"区块":[.19,.81],
+      "时点／操作":[.26,.43,.31],"工作环节":[.20,.80],"进度卡片":[.25,.75],
+      "展示位置":[.33,.48,.19],"场景":[.23,.77],"编号":[.10,.36,.54],"议题":[.21,.39,.40]}
+    widths.update({"工作单分组":[.24,.76],"业务环节":[.23,.45,.32],"查找或操作":[.17,.40,.43],"编号":[.13,.35,.52]})
+    if header == ["展示位置","指标及单位","查看方式"]:widths["展示位置"]=[.19,.45,.36]
+    ratios=widths.get(header[0],[1/len(header)]*len(header))
+    if len(ratios)!=len(header):ratios=[1/len(header)]*len(header)
+    tb=doc.add_table(rows=0,cols=len(header));tb.alignment=WD_TABLE_ALIGNMENT.CENTER;tb.autofit=False
+    for col,ratio in zip(tb.columns,ratios): col.width=Cm(16.9*ratio)
+    props=tb._tbl.tblPr
+    borders=element("tblBorders")
+    for edge in ["top","left","bottom","right","insideH","insideV"]:borders.append(element(edge,val="single",sz="4",color="D9D9D9"))
+    props.append(borders)
+    marg=element("tblCellMar")
+    for edge,width in [("top",55),("bottom",55),("left",93),("right",93)]:marg.append(element(edge,w=width,type="dxa"))
+    props.append(marg)
+    for i,data in enumerate(rows):
+        row=tb.add_row();trpr=row._tr.get_or_add_trPr()
+        trpr.append(element("cantSplit"))
+        if i==0:trpr.append(element("tblHeader",val="true"))
+        for j,(c,val) in enumerate(zip(row.cells,data)):
+            c.width=Cm(16.9*ratios[j]);c.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            c._tc.get_or_add_tcPr().append(element("shd",fill="344654" if not i else "F3F6F8" if i%2==0 else "FFFFFF"))
+            para=c.paragraphs[0];para.style="矩阵正文";inline(para,val)
+            if i==0:
+                para.paragraph_format.keep_with_next=True
+                for run in para.runs:run.bold=True;run.font.color.rgb=RGBColor.from_string("FFFFFF")
+    return tb
+
+footer=sec.footer.paragraphs[0];footer.style="页脚信息"
+footer.alignment=WD_ALIGN_PARAGRAPH.RIGHT
+footer.add_run("CHROMATIC   /   产品需求   ·   V1.0      ")
+footer._p.append(element("fldSimple",instr="PAGE"))
+lines=SOURCE.read_text().splitlines()
+web=[]
+in_list=False
+i=0; after_table=False
+pending_anchor=None
+bookmarks={}
+def mark_heading(h):
+    global pending_anchor
+    if pending_anchor is None:return
+    key=pending_anchor.replace("-","_")
+    if key in bookmarks:raise ValueError("重复的阅读位置："+key)
+    bid=len(bookmarks)+1;bookmarks[key]=bid
+    h._p.insert(1,element("bookmarkStart",id=bid,name=key))
+    h._p.append(element("bookmarkEnd",id=bid))
+    pending_anchor=None
+while i<len(lines):
+    line=lines[i].strip();i+=1
+    if in_list and not line.startswith("- "):
+        web.append("</ul>");in_list=False
+    if not line or line.startswith("<!--"):continue
+    anchor=re.fullmatch(r'<a id="([\w-]+)"></a>',line)
+    if anchor:
+        if pending_anchor:raise ValueError("没有标题的阅读位置："+pending_anchor)
+        pending_anchor=anchor[1];continue
+    if line.startswith("# "):doc.add_paragraph(line[2:], "Title");web.append(f'<h1>{web_inline(line[2:])}</h1>');continue
+    if line.startswith("## "):
+        h=doc.add_paragraph(line[3:], "Heading 1")
+        anchor=f' id="{escape(pending_anchor)}"' if pending_anchor else ''
+        web.append(f'<h2{anchor}>{web_inline(line[3:])}</h2>')
+        mark_heading(h)
+        after_table=False;continue
+    if line.startswith("### "):
+        anchor=f' id="{escape(pending_anchor)}"' if pending_anchor else ''
+        web.append(f'<h3{anchor}>{web_inline(line[4:])}</h3>')
+        h=doc.add_paragraph(line[4:],"Heading 2");mark_heading(h);after_table=False;continue
+    if line.startswith("|"):
+        grid=[line]
+        while i<len(lines) and lines[i].strip().startswith("|"):grid.append(lines[i].strip());i+=1
+        rows=[[c.strip() for c in x.strip("|").split("|")] for x in grid]
+        if len(rows)<2 or not all(re.fullmatch(r':?-+:?',c) for c in rows[1]):raise ValueError("表头缺少分隔行："+line)
+        del rows[1]
+        if any(len(r)!=len(rows[0]) for r in rows):raise ValueError("表格列数不匹配："+line)
+        add_table(rows);web.append(web_table(rows));after_table=True;continue
+    if line.startswith("- "):
+        if not in_list:web.append("<ul>");in_list=True
+        web.append(f'<li>{web_inline(line[2:])}</li>')
+    else:web.append(f'<p>{web_inline(line)}</p>')
+    para=doc.add_paragraph(style="文档元信息" if line.startswith("版本 V") else "Normal")
+    if after_table:para.paragraph_format.space_before=Pt(9);after_table=False
+    if re.match(r"(?:\*\*修订记录。\*\* )?\d{4}-\d{2}-\d{2} · \d+\.\d+：",line):
+        para.paragraph_format.space_after = Pt(2)
+        para.paragraph_format.line_spacing = Pt(14)
+    if re.match(r"^\d{4}-\d{2}-\d{2} · \d+\.\d+：",line):
+        para.paragraph_format.space_after=Pt(3)
+    inline(para,line)
+output=SOURCE.with_suffix(".docx")
+missing=set(k.replace("-","_") for k in re.findall(r'\]\(#([\w-]+)\)',"\n".join(lines)))-bookmarks.keys()
+if pending_anchor or missing:raise ValueError("缺少目录目标："+str(pending_anchor or missing))
+doc.save(output)
+print(output)
+if in_list:web.append("</ul>")
+template=Path(__file__).with_name("PRD阅读版模板.html").read_text(encoding="utf-8")
+page=template.replace("{{TITLE}}",escape(lines[0].removeprefix("# "))).replace("{{CONTENT}}","\n".join(web))
+SOURCE.with_suffix(".html").write_text(page,encoding="utf-8")
+print(SOURCE.with_suffix(".html"))
