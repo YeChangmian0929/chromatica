@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1176" viewBox="0 0 1160 1176" role="img" aria-labelledby="title desc" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+<title id="title">多条成片如何汇总到任务列表</title><desc id="desc">先判断有无驳回且通过数不足，再判断有效成片是否交齐。任务目标为三条时，首交两条仍待剪辑，交齐后两过一驳须补剪一条。下方列举哪些列表显示产出发布和说明问号。</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#56736B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1160" height="1176" fill="#F7F9F6"/><rect width="1160" height="7" fill="#216756"/>
+<text x="48" y="50" font-size="16" font-weight="690" fill="#216756" text-anchor="start">CHROMATIC   /   短视频代运营</text>
+<text x="1112" y="50" font-size="15" font-weight="590" fill="#506C65" text-anchor="end">任务状态流转  /  补图 02B</text>
+<text x="48" y="104" font-size="37" font-weight="700" fill="#163630" text-anchor="start">多条成片如何汇总到任务列表</text>
+<text x="48" y="143" font-size="18" font-weight="450" fill="#364F4E" text-anchor="start">已送审的成片可以先审；任务交够多少条、最终通过多少条，分开判断。</text>
+<path d="M48 167 L1112 167" fill="none" stroke="#C8D6CF"/>
+<rect x="48" y="188" width="344" height="107" rx="9" fill="#E9F0EB" stroke="none"/>
+<text x="64" y="216" font-size="15" font-weight="630" fill="#216756" text-anchor="start">任务目标</text>
+<text x="64" y="250" font-size="21" font-weight="675" fill="#163630" text-anchor="start">交付视频目标 ÷ 母版目标</text>
+<text x="64" y="276" font-size="15" font-weight="455" fill="#364F4E" text-anchor="start">向下取整；5 ÷ 2 需要 2 条通过</text>
+<rect x="408" y="188" width="344" height="107" rx="9" fill="#E9F0EB" stroke="none"/>
+<text x="424" y="216" font-size="15" font-weight="630" fill="#216756" text-anchor="start">有效成片数</text>
+<text x="424" y="250" font-size="21" font-weight="675" fill="#163630" text-anchor="start">已上传独立成片 − 当前驳回</text>
+<text x="424" y="276" font-size="15" font-weight="455" fill="#364F4E" text-anchor="start">只取当前正式版，包含待审件</text>
+<rect x="768" y="188" width="344" height="107" rx="9" fill="#E9F0EB" stroke="none"/>
+<text x="784" y="216" font-size="15" font-weight="630" fill="#216756" text-anchor="start">通过数</text>
+<text x="784" y="250" font-size="21" font-weight="675" fill="#163630" text-anchor="start">已通过最终审核的独立成片</text>
+<text x="784" y="276" font-size="15" font-weight="455" fill="#364F4E" text-anchor="start">待发布和已发布各算一次</text>
+<text x="48" y="345" font-size="15" font-weight="700" fill="#216756" text-anchor="start">01</text>
+<text x="83" y="345" font-size="24" font-weight="690" fill="#163630" text-anchor="start">按顺序判断任务状态</text>
+<rect x="48" y="373" width="455" height="65" rx="9" fill="#FFFFFF" stroke="#9CB2A8"/>
+<text x="65" y="412" font-size="15" font-weight="650" fill="#216756" text-anchor="start">01</text>
+<text x="106" y="413" font-size="20" font-weight="635" fill="#163630" text-anchor="start">有当前驳回件，且通过数低于目标？</text>
+<rect x="48" y="467" width="455" height="65" rx="9" fill="#FFFFFF" stroke="#9CB2A8"/>
+<text x="65" y="506" font-size="15" font-weight="650" fill="#216756" text-anchor="start">02</text>
+<text x="106" y="507" font-size="20" font-weight="635" fill="#163630" text-anchor="start">有效成片数低于任务目标？</text>
+<path d="M503 405 H611" stroke="#56736B" fill="none" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="554" y="397" font-size="14" font-weight="650" fill="#506C65" text-anchor="middle">是</text>
+<path d="M274 439 V464" stroke="#56736B" fill="none" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="295" y="458" font-size="14" font-weight="650" fill="#506C65" text-anchor="start">否</text>
+<path d="M503 499 H611" stroke="#56736B" fill="none" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="554" y="491" font-size="14" font-weight="650" fill="#506C65" text-anchor="middle">是</text>
+<path d="M274 533 V561" stroke="#56736B" fill="none" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="295" y="553" font-size="14" font-weight="650" fill="#506C65" text-anchor="start">否</text>
+<rect x="616" y="369" width="496" height="73" rx="9" fill="#F9EEE6" stroke="#CFAB91"/>
+<text x="634" y="398" font-size="21" font-weight="680" fill="#925029" text-anchor="start">成片已驳回</text>
+<text x="634" y="426" font-size="16" font-weight="450" fill="#364F4E" text-anchor="start">需补剪 k 条；k = 目标 − 有效成片数，最低为 0。</text>
+<rect x="616" y="463" width="496" height="73" rx="9" fill="#E5F2EF" stroke="#9BBDB2"/>
+<text x="634" y="492" font-size="21" font-weight="680" fill="#216756" text-anchor="start">待剪辑</text>
+<text x="634" y="520" font-size="16" font-weight="450" fill="#364F4E" text-anchor="start">上传成片 n / m；n 为有效成片数，m 为任务目标。</text>
+<rect x="48" y="565" width="1064" height="62" rx="9" fill="#EAF0F3" stroke="#ADBDC3"/>
+<text x="66" y="590" font-size="19" font-weight="670" fill="#385969" text-anchor="start">按未驳回当前版中最慢的状态显示</text>
+<text x="66" y="614" font-size="16" font-weight="455" fill="#364F4E" text-anchor="start">成片待初审 → 成片待二审 → 待发布 → 已发布。即使已达通过目标，额外提交的待审件仍可使任务停在审核。</text>
+<text x="48" y="652" font-size="15" font-weight="440" fill="#506C65" text-anchor="start">适用于已回传素材且目标为正的任务；取整为 0 和旧项目缺目标的处理见需求第 6.4 节。</text>
+<text x="48" y="704" font-size="15" font-weight="700" fill="#216756" text-anchor="start">02</text>
+<text x="83" y="704" font-size="24" font-weight="690" fill="#163630" text-anchor="start">用一条目标为 3 的任务核对</text>
+<rect x="48" y="724" width="1064" height="39" rx="0" fill="#274D44" stroke="none"/>
+<text x="65" y="750" font-size="16" font-weight="650" fill="#FFFFFF" text-anchor="start">累计结果</text>
+<text x="475" y="750" font-size="16" font-weight="650" fill="#FFFFFF" text-anchor="start">任务状态</text>
+<text x="752" y="750" font-size="16" font-weight="650" fill="#FFFFFF" text-anchor="start">列表标签下方</text>
+<text x="955" y="750" font-size="16" font-weight="650" fill="#FFFFFF" text-anchor="start">产出发布</text>
+<rect x="48" y="763" width="1064" height="36" rx="0" fill="#EDF2ED" stroke="none"/>
+<text x="65" y="787" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">首批送审 2 条，无驳回</text>
+<text x="475" y="787" font-size="16" font-weight="575" fill="#163630" text-anchor="start">待剪辑</text>
+<text x="752" y="787" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">上传成片 2 / 3</text>
+<text x="955" y="787" font-size="16" font-weight="445" fill="#163630" text-anchor="start">2 成片</text>
+<rect x="48" y="799" width="1064" height="36" rx="0" fill="#FAFBF9" stroke="none"/>
+<text x="65" y="823" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">交到 3 条，2 条通过、1 条驳回</text>
+<text x="475" y="823" font-size="16" font-weight="575" fill="#163630" text-anchor="start">成片已驳回</text>
+<text x="752" y="823" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">需补剪 1 条</text>
+<text x="955" y="823" font-size="16" font-weight="445" fill="#163630" text-anchor="start">2 成片</text>
+<rect x="48" y="835" width="1064" height="36" rx="0" fill="#EDF2ED" stroke="none"/>
+<text x="65" y="859" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">另交 2 条待审；累计上传 5 条</text>
+<text x="475" y="859" font-size="16" font-weight="575" fill="#163630" text-anchor="start">成片已驳回</text>
+<text x="752" y="859" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">需补剪 0 条</text>
+<text x="955" y="859" font-size="16" font-weight="445" fill="#163630" text-anchor="start">4 成片</text>
+<rect x="48" y="871" width="1064" height="36" rx="0" fill="#FAFBF9" stroke="none"/>
+<text x="65" y="895" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">补片 1 过 1 驳；累计 3 过 2 驳</text>
+<text x="475" y="895" font-size="16" font-weight="575" fill="#163630" text-anchor="start">待发布</text>
+<text x="752" y="895" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">—</text>
+<text x="955" y="895" font-size="16" font-weight="445" fill="#163630" text-anchor="start">3 成片</text>
+<rect x="48" y="907" width="1064" height="36" rx="0" fill="#EDF2ED" stroke="none"/>
+<text x="65" y="931" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">3 条通过的成片均已登记实发</text>
+<text x="475" y="931" font-size="16" font-weight="575" fill="#163630" text-anchor="start">已发布</text>
+<text x="752" y="931" font-size="16" font-weight="445" fill="#364F4E" text-anchor="start">—</text>
+<text x="955" y="931" font-size="16" font-weight="445" fill="#163630" text-anchor="start">3 成片 / 3 发布</text>
+<text x="48" y="968" font-size="15" font-weight="445" fill="#506C65" text-anchor="start">第 3 行：补片足量在审，项目内仍显示驳回，剪辑待办已移出。表中「—」表示界面不显示第二行。</text>
+<text x="48" y="1017" font-size="15" font-weight="700" fill="#216756" text-anchor="start">03</text>
+<text x="83" y="1017" font-size="24" font-weight="690" fill="#163630" text-anchor="start">在哪里展示</text>
+<text x="48" y="1054" font-size="18" font-weight="670" fill="#163630" text-anchor="start">项目内任务、待剪辑任务</text>
+<text x="315" y="1054" font-size="17" font-weight="450" fill="#364F4E" text-anchor="start">显示「有效成片数 成片 / 实发数 发布」，隐藏零项，均为零时留空。</text>
+<text x="315" y="1082" font-size="16" font-weight="450" fill="#364F4E" text-anchor="start">问号及外圈与「产出发布」同色，悬停不变色；说明：成片数：已上传成片-已驳回成片</text>
+<path d="M48 1099 L1112 1099" fill="none" stroke="#C8D6CF"/>
+<text x="48" y="1126" font-size="17" font-weight="660" fill="#163630" text-anchor="start">待拍摄任务</text>
+<text x="315" y="1126" font-size="17" font-weight="450" fill="#364F4E" text-anchor="start">七列，无「产出发布」和问号。</text>
+<text x="48" y="1154" font-size="17" font-weight="660" fill="#163630" text-anchor="start">任务详情页头</text>
+<text x="315" y="1154" font-size="17" font-weight="450" fill="#364F4E" text-anchor="start">状态标签后直接显示创建日期和执行天数，不追加数量说明。</text>
+</svg>
