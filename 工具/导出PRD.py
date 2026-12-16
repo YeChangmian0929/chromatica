@@ -20,7 +20,7 @@ sec.page_width, sec.page_height = Cm(21), Cm(29.7)
 sec.left_margin, sec.right_margin = Cm(2.05), Cm(2.05)
 sec.top_margin, sec.bottom_margin = Cm(1.85), Cm(1.75)
 sec.footer_distance = Cm(.85)
-doc.core_properties.title = SOURCE.read_text().splitlines()[0].removeprefix("# ")
+doc.core_properties.title = SOURCE.read_text().splitlines()[0][2:]
 doc.core_properties.subject = "版本范围、页面与业务规则、验收条件及待决事项"
 doc.core_properties.author = "CHROMATIC"
 
@@ -90,19 +90,33 @@ def web_inline(s):
         parts.append(value)
     return ''.join(parts)
 def web_table(rows):
-    def row(cells,tag):
-        attr=' scope="col"' if tag=='th' else ''
-        return '<tr>'+''.join(f'<{tag}{attr}>{web_inline(c)}</{tag}>' for c in cells)+'</tr>'
-    label=escape('、'.join(rows[0]))
-    return (f'<div class="table-wrap" role="region" tabindex="0" aria-label="{label}"><table><thead>'
-            +row(rows[0],'th')+'</thead><tbody>'+''.join(row(r,'td') for r in rows[1:])+'</tbody></table></div>')
+    header = rows[0]
+    is_index = header[0] == "演示入口"
+    is_acceptance = header == ["编号", "操作", "通过条件"]
+    layout = " reading-list" if is_index or is_acceptance else ""
+    region = ' id="overview"' if is_index else ""
+    label = escape("、".join(header))
+    headings = "".join(f'<th scope="col">{web_inline(title)}</th>' for title in header)
+    body = []
+    for row in rows[1:]:
+        anchor = f' id="{escape(row[0])}"' if is_acceptance else ""
+        cells = []
+        for title, value in zip(header, row):
+            content = web_inline(value)
+            if is_acceptance and title == "编号":
+                content = f'<a href="#{escape(value)}">{content}</a>'
+            caption = f' data-label="{escape(title)}"' if layout else ""
+            cells.append(f'<td{caption}>{content}</td>')
+        body.append(f'<tr{anchor}>{"".join(cells)}</tr>')
+    return (f'<div{region} class="table-wrap{layout}" role="region" tabindex="0" aria-label="{label}">'
+            f'<table><thead><tr>{headings}</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
 def add_table(rows):
     header = rows[0]
     widths={"想核对什么":[.32,.42,.26],"展示层级":[.22,.36,.42],"谁的问题":[.26,.45,.29],"对象":[.20,.32,.48],"操作":[.27,.38,.35],
       "岗位":[.19,.81],"编导操作":[.27,.73],"创建／编辑字段":[.29,.71],"产品资料分组":[.24,.76],"当前状态":[.25,.38,.37],"区块":[.19,.81],
       "时点／操作":[.26,.43,.31],"工作环节":[.20,.80],"进度卡片":[.25,.75],
       "展示位置":[.33,.48,.19],"场景":[.23,.77],"编号":[.10,.36,.54],"议题":[.21,.39,.40]}
-    widths.update({"工作单分组":[.24,.76],"业务环节":[.23,.45,.32],"查找或操作":[.17,.40,.43],"编号":[.13,.35,.52]})
+    widths.update({"工作单分组":[.24,.76],"演示入口":[.24,.405,.355],"查找或操作":[.17,.40,.43],"编号":[.13,.35,.52]})
     if header == ["展示位置","指标及单位","查看方式"]:widths["展示位置"]=[.19,.45,.36]
     ratios=widths.get(header[0],[1/len(header)]*len(header))
     if len(ratios)!=len(header):ratios=[1/len(header)]*len(header)
@@ -123,6 +137,9 @@ def add_table(rows):
             c.width=Cm(16.9*ratios[j]);c.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
             c._tc.get_or_add_tcPr().append(element("shd",fill="344654" if not i else "F3F6F8" if i%2==0 else "FFFFFF"))
             para=c.paragraphs[0];para.style="矩阵正文";inline(para,val)
+            if j == 0 and header[0] == "编号" and len(val) > 8:
+                for run in para.runs:
+                    run.font.size = Pt(9)
             if i==0:
                 para.paragraph_format.keep_with_next=True
                 for run in para.runs:run.bold=True;run.font.color.rgb=RGBColor.from_string("FFFFFF")
@@ -134,6 +151,7 @@ footer.add_run("CHROMATIC   /   产品需求   ·   V1.0      ")
 footer._p.append(element("fldSimple",instr="PAGE"))
 lines=SOURCE.read_text().splitlines()
 web=[]
+chapters=[]
 in_list=False
 i=0; after_table=False
 pending_anchor=None
@@ -160,6 +178,8 @@ while i<len(lines):
     if line.startswith("## "):
         h=doc.add_paragraph(line[3:], "Heading 1")
         anchor=f' id="{escape(pending_anchor)}"' if pending_anchor else ''
+        if pending_anchor:
+            chapters.append(f'<a href="#{escape(pending_anchor)}">{escape(line[3:])}</a>')
         web.append(f'<h2{anchor}>{web_inline(line[3:])}</h2>')
         mark_heading(h)
         after_table=False;continue
@@ -185,7 +205,8 @@ while i<len(lines):
         para.paragraph_format.space_after = Pt(2)
         para.paragraph_format.line_spacing = Pt(14)
     if re.match(r"^\d{4}-\d{2}-\d{2} · \d+\.\d+：",line):
-        para.paragraph_format.space_after=Pt(3)
+        # Keep the chronological revision list compact so the final entries do not spill onto an almost empty page.
+        para.paragraph_format.space_after=Pt(0)
     inline(para,line)
 output=SOURCE.with_suffix(".docx")
 missing=set(k.replace("-","_") for k in re.findall(r'\]\(#([\w-]+)\)',"\n".join(lines)))-bookmarks.keys()
@@ -194,6 +215,7 @@ doc.save(output)
 print(output)
 if in_list:web.append("</ul>")
 template=Path(__file__).with_name("PRD阅读版模板.html").read_text(encoding="utf-8")
-page=template.replace("{{TITLE}}",escape(lines[0].removeprefix("# "))).replace("{{CONTENT}}","\n".join(web))
+page=template.replace("{{TITLE}}",escape(lines[0][2:])).replace("{{CHAPTERS}}","\n".join(chapters))
+page=page.replace("{{CONTENT}}","\n".join(web))
 SOURCE.with_suffix(".html").write_text(page,encoding="utf-8")
 print(SOURCE.with_suffix(".html"))

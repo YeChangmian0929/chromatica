@@ -84,8 +84,8 @@
 <text x="315" y="1054" font-size="17" font-weight="450" fill="#364F4E" text-anchor="start">显示「有效成片数 成片 / 实发数 发布」，隐藏零项，均为零时留空。</text>
 <text x="315" y="1082" font-size="16" font-weight="450" fill="#364F4E" text-anchor="start">问号及外圈与「产出发布」同色，悬停不变色；说明：成片数：已上传成片-已驳回成片</text>
 <path d="M48 1099 L1112 1099" fill="none" stroke="#C8D6CF"/>
-<text x="48" y="1126" font-size="17" font-weight="660" fill="#163630" text-anchor="start">待拍摄任务</text>
-<text x="315" y="1126" font-size="17" font-weight="450" fill="#364F4E" text-anchor="start">七列，无「产出发布」和问号。</text>
+<text x="48" y="1126" font-size="17" font-weight="660" fill="#163630" text-anchor="start">待排期任务、待拍摄任务</text>
+<text x="315" y="1126" font-size="17" font-weight="450" fill="#364F4E" text-anchor="start">待排期按脚本，待拍摄按场展开脚本。</text>
 <text x="48" y="1154" font-size="17" font-weight="660" fill="#163630" text-anchor="start">任务详情页头</text>
 <text x="315" y="1154" font-size="17" font-weight="450" fill="#364F4E" text-anchor="start">状态标签后直接显示创建日期和执行天数，不追加数量说明。</text>
 </svg>

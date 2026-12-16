@@ -36,7 +36,7 @@
 <path d="M550 560 H653" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
 <text x="586" y="551" fill="#415A58" font-size="16" font-weight="600">否</text>
 <text x="683" y="549" fill="#77561D" font-size="20" font-weight="650">置灰  ·  请负责人操作</text>
-<text x="683" y="577" fill="#415A58" font-size="16" font-weight="400">内容主管能审核，不因此获得更新权。</text>
+<text x="683" y="577" fill="#415A58" font-size="16" font-weight="400">同队其他负责人无权更新这份脚本。</text>
 <path d="M86 600 v25" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="103" y="621" fill="#156B60" font-size="15" font-weight="550">是</text>
 <rect x="48" y="633" width="500" height="86" rx="12" fill="#F0F5F1" stroke="#CBD9D4"/>

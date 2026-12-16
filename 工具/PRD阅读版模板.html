@@ -10,10 +10,65 @@
     p,ul{margin:.85em 0}a{color:#773565;text-underline-offset:.18em}a:hover{color:#451c3b}a:focus-visible,.table-wrap:focus-visible{outline:2px solid #763c8b;outline-offset:2px}
     .table-wrap{overflow-x:auto;margin:1em 0}table{width:100%;min-width:650px;border-collapse:collapse;font-size:15px;line-height:1.65}th,td{border:1px solid #d6d3db;padding:9px 12px;text-align:left;vertical-align:top}th{background:#efedf1}tr:nth-child(even) td{background:#faf9fb}
     @media(max-width:700px){body{background:white}main{margin:0;padding:22px 16px;border:0;border-radius:0}h2{font-size:21px}}
-    @media print{body,main{margin:0;border:0;background:#fff}main{max-width:none;padding:0}.table-wrap{overflow:visible}table{min-width:0}tr{break-inside:avoid}}
+    html{scroll-padding-top:64px}
+    .reader{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ded8de}
+    .reader nav{display:flex;align-items:center;gap:18px;max-width:1060px;margin:auto;padding:5px 12px;font-size:15px}
+    .reader a,.reader summary{color:#5c2f51;font-weight:600;text-decoration:none;line-height:1.45;padding:0 5px}
+    .reader a{display:flex;align-items:center;min-height:44px}
+    .reader summary{cursor:pointer;line-height:44px;padding-inline:12px;border-radius:8px;background:#f5eaf1}
+    .reader a:hover,.reader summary:hover{background:#f5edf4}
+    .reader :focus-visible{outline:2px solid #763c8b;outline-offset:1px}
+    .reader .download{margin-left:auto}
+    #overview a,main>p:nth-of-type(3) a{display:inline-block}
+    .chapters{position:absolute;top:100%;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 72px);overflow:auto;padding:6px;background:#fff;border:1px solid #ded8de;border-radius:0 0 10px 10px;box-shadow:0 10px 26px #40223a16}
+    .chapters a{font-weight:500;color:#352733;padding-inline:10px}
+    .reading-list tr:target td{background:#fceaf4}
+    .reading-list tr:target td:first-child{box-shadow:inset 3px 0 #903d76}
+    @media screen and (max-width:700px){
+      .reader nav{font-size:14px;justify-content:space-between;gap:2px;padding-inline:8px}
+      .reader .download{margin-left:0}
+      .reader summary,.reader nav>a{padding-inline:4px}
+      .reading-list table,.reading-list tbody,.reading-list tr,.reading-list td{display:block;min-width:0}
+      .reading-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .reading-list tr{margin-bottom:12px;border:1px solid #d6d3db;border-radius:8px;overflow:hidden}
+      .reading-list td{border:0;background:white;padding:7px 12px}
+      .reading-list td:first-child{font-weight:600;background:#f3eff3}
+      .reading-list td:not(:first-child)::before{content:attr(data-label);display:block;font-size:13px;color:#655e68}
+    }
+    @media screen and (max-width:360px){.reader nav{font-size:13px;padding-inline:4px}}
+    @media print{.reader{display:none}body,main{margin:0;border:0;background:#fff}main{max-width:none;padding:0}.table-wrap{overflow:visible}table{min-width:0}tr{break-inside:avoid}}
   </style>
 </head>
-<body><main>
+<body>
+<header class="reader">
+  <nav aria-label="需求文档导航">
+    <details>
+      <summary>目录</summary>
+      <div class="chapters">
+        <a href="#intro">文档首页</a>
+{{CHAPTERS}}
+      </div>
+    </details>
+    <a href="#overview">业务索引</a>
+    <a href="#acceptance">验收用例</a>
+    <a href="#open">待决事项</a>
+    <a class="download" href="chromatic_V1.0_PRD.docx" download>Word 版</a>
+  </nav>
+</header>
+<main id="intro">
 {{CONTENT}}
-</main></body>
+</main>
+<script>
+  const menu = document.querySelector('.reader details');
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.reader summary')) menu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
+</script>
+</body>
 </html>

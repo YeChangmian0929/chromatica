@@ -3,12 +3,12 @@
 <text x="48" y="99" font-size="38" font-weight="700" fill="#193f38">系统模块与入口</text>
 <text x="48" y="134" font-size="19" font-weight="450" fill="#365550">从工作台进入项目，沿脚本、素材、成片找到同一条任务，再核对实际交付。</text>
 <text x="48" y="180" font-size="17" font-weight="700" fill="#277568">01</text>
-<text x="88" y="180" font-size="23" font-weight="690" fill="#193f38">进入工作台</text>
-<text x="395" y="180" font-size="16" font-weight="450" fill="#365550">按当前岗位查看项目和待办。</text>
+<text x="88" y="180" font-size="23" font-weight="690" fill="#193f38">工作台与团队入口</text>
+<text x="395" y="180" font-size="16" font-weight="450" fill="#365550">工作台默认展开，业务负责人和内容主管还可展开「成员与团队」。</text>
 <g data-node="W"><rect x="48" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="66" y="240" font-size="23" font-weight="660" fill="#204e43">我的待办</text>
-<text x="66" y="272" font-size="15" font-weight="450" fill="#365550">查看任务、拍摄安排和发布计划。</text>
-<text x="66" y="298" font-size="15" font-weight="450" fill="#365550">模特招募默认进入模特档案。</text>
+<text x="66" y="272" font-size="15" font-weight="450" fill="#365550">待排期、拍摄中分卡进入各自列表。</text>
+<text x="66" y="298" font-size="15" font-weight="450" fill="#365550">招募约模特，管理岗指派拍摄。</text>
 </g>
 <g data-node="P"><rect x="409" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="427" y="240" font-size="23" font-weight="660" fill="#204e43">项目列表与立项</text>
@@ -16,9 +16,9 @@
 <text x="427" y="298" font-size="15" font-weight="450" fill="#365550">项目记录负责人、周期和交付目标。</text>
 </g>
 <g data-node="A"><rect x="770" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
-<text x="788" y="240" font-size="23" font-weight="660" fill="#204e43">人员管理</text>
-<text x="788" y="272" font-size="15" font-weight="450" fill="#365550">维护团队、汇报关系和权限角色。</text>
-<text x="788" y="298" font-size="15" font-weight="450" fill="#365550">菜单可见范围随账号变化。</text>
+<text x="788" y="240" font-size="23" font-weight="660" fill="#204e43">成员与团队（默认收起）</text>
+<text x="788" y="272" font-size="15" font-weight="450" fill="#365550">在「团队管理」配置管理员和飞书映射。</text>
+<text x="788" y="298" font-size="15" font-weight="450" fill="#365550">在「人员权限」维护员工和外部人员账号。</text>
 </g>
 <text x="48" y="366" font-size="17" font-weight="700" fill="#277568">02</text>
 <text x="88" y="366" font-size="23" font-weight="690" fill="#193f38">准备项目资料</text>
@@ -26,11 +26,11 @@
 <g data-node="D"><rect x="48" y="387" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="66" y="426" font-size="23" font-weight="660" fill="#204e43">项目资料</text>
 <text x="66" y="458" font-size="15" font-weight="450" fill="#365550">从共享品牌目录选择拍摄产品。</text>
-<text x="66" y="484" font-size="15" font-weight="450" fill="#365550">有飞书附件时，在产品下方打开。</text>
+<text x="66" y="484" font-size="15" font-weight="450" fill="#365550">附件需填写文档链接和文档名称。</text>
 </g>
 <g data-node="M"><rect x="409" y="387" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="427" y="426" font-size="23" font-weight="660" fill="#204e43">模特档案</text>
-<text x="427" y="458" font-size="15" font-weight="450" fill="#365550">招募提交档案，主管按团队审核。</text>
+<text x="427" y="458" font-size="15" font-weight="450" fill="#365550">招募提交档案，管理岗按团队审核。</text>
 <text x="427" y="484" font-size="15" font-weight="450" fill="#365550">安排拍摄时只可选择已通过档案。</text>
 </g>
 <g data-node="H"><rect x="770" y="387" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
@@ -49,7 +49,7 @@
 <text x="390" y="645" font-size="17" font-weight="600" fill="#376b5c">→</text>
 <g data-node="R"><rect x="409" y="573" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="427" y="612" font-size="23" font-weight="660" fill="#204e43">拍摄与素材库</text>
-<text x="427" y="644" font-size="15" font-weight="450" fill="#365550">从任务、待拍摄列表或排期回传。</text>
+<text x="427" y="644" font-size="15" font-weight="450" fill="#365550">确认归场，按脚本回传或退回重排。</text>
 <text x="427" y="670" font-size="15" font-weight="450" fill="#365550">一次回传算一份，库内可查镜头。</text>
 </g>
 <text x="751" y="645" font-size="17" font-weight="600" fill="#376b5c">→</text>
@@ -77,5 +77,5 @@
 <text x="788" y="856" font-size="15" font-weight="450" fill="#365550">效果指标使用演示数据。</text>
 </g>
 <path d="M48 920 H1112" fill="none" stroke="#b7c8bf"/>
-<text x="48" y="954" font-size="16" font-weight="450" fill="#365550">权限按项目、任务及审核轮次判定。业务负责人可在下属项目登记实发，不能编辑该项目的发布计划。</text>
+<text x="48" y="954" font-size="16" font-weight="450" fill="#365550">权限按项目、任务及审核轮次判定。业务负责人可在同队其他负责人项目登记实发，不能编辑该项目的发布计划。</text>
 </svg>
