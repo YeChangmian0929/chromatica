@@ -1,4 +1,5 @@
-"""从同一份 Markdown 正文导出 Word 和可离线阅读的网页。用法：python3 工具/导出PRD.py"""
+"""默认从需求正文导出网页和 Word。--tests-only 只从测试用例正文导出测试网页。"""
+import argparse
 from pathlib import Path
 from html import escape
 import re
@@ -13,7 +14,10 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "chromatic_V1.0_PRD.md"
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument("--tests-only", action="store_true", help="仅更新独立测试用例网页")
+tests_only = cli.parse_args().tests_only
+SOURCE = ROOT / ("chromatic_V1.0_测试用例.md" if tests_only else "chromatic_V1.0_PRD.md")
 doc = Document()
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -92,8 +96,10 @@ def web_inline(s):
 def web_table(rows):
     header = rows[0]
     is_index = header[0] == "演示入口"
-    is_acceptance = header == ["编号", "操作", "通过条件"]
-    layout = " reading-list" if is_index or is_acceptance else ""
+    is_acceptance = tests_only and header == ["编号", "场景与操作", "预期结果"]
+    layout = " reading-list" if len(header) <= 4 else ""
+    if is_acceptance:
+        layout += " cases"
     region = ' id="overview"' if is_index else ""
     label = escape("、".join(header))
     headings = "".join(f'<th scope="col">{web_inline(title)}</th>' for title in header)
@@ -118,7 +124,17 @@ def add_table(rows):
       "展示位置":[.33,.48,.19],"场景":[.23,.77],"编号":[.10,.36,.54],"议题":[.21,.39,.40]}
     widths.update({"工作单分组":[.24,.76],"演示入口":[.24,.405,.355],"查找或操作":[.17,.40,.43],"编号":[.13,.35,.52]})
     if header == ["展示位置","指标及单位","查看方式"]:widths["展示位置"]=[.19,.45,.36]
-    ratios=widths.get(header[0],[1/len(header)]*len(header))
+    widths.update({"需要解决的问题":[.24,.36,.40],"统计卡":[.18,.45,.37],"规则":[.16,.42,.42],
+        "配置":[.20,.25,.55],"表头":[.23,.77],"入口":[.21,.32,.47],"批量字段":[.21,.79],
+        "页面":[.24,.76],"记录单位":[.17,.4,.43],"拍摄安排":[.22,.78],"判断顺序":[.35,.42,.23],
+        "操作及结果":[.26,.29,.25,.20],"比率":[.26,.38,.36],"数据块":[.25,.48,.27],
+        "来源":[.19,.40,.41],"品牌与项目":[.24,.10,.16,.12,.12,.12,.14]})
+    if len(header) == 3 and header[0] in ("岗位", "资料"):
+        ratios=[.19,.39,.42]
+    elif len(header) == 2:
+        ratios=[.23,.77]
+    else:
+        ratios=widths.get(header[0],[1/len(header)]*len(header))
     if len(ratios)!=len(header):ratios=[1/len(header)]*len(header)
     tb=doc.add_table(rows=0,cols=len(header));tb.alignment=WD_TABLE_ALIGNMENT.CENTER;tb.autofit=False
     for col,ratio in zip(tb.columns,ratios): col.width=Cm(16.9*ratio)
@@ -194,7 +210,11 @@ while i<len(lines):
         if len(rows)<2 or not all(re.fullmatch(r':?-+:?',c) for c in rows[1]):raise ValueError("表头缺少分隔行："+line)
         del rows[1]
         if any(len(r)!=len(rows[0]) for r in rows):raise ValueError("表格列数不匹配："+line)
-        add_table(rows);web.append(web_table(rows));after_table=True;continue
+        if not tests_only:
+            add_table(rows)
+        web.append(web_table(rows))
+        after_table=True
+        continue
     if line.startswith("- "):
         if not in_list:web.append("<ul>");in_list=True
         web.append(f'<li>{web_inline(line[2:])}</li>')
@@ -207,14 +227,23 @@ while i<len(lines):
     if re.match(r"^\d{4}-\d{2}-\d{2} · \d+\.\d+：",line):
         # Keep the chronological revision list compact so the final entries do not spill onto an almost empty page.
         para.paragraph_format.space_after=Pt(0)
+    if line.startswith("**按业务问题查阅**"):
+        para.paragraph_format.keep_with_next = True
     inline(para,line)
 output=SOURCE.with_suffix(".docx")
 missing=set(k.replace("-","_") for k in re.findall(r'\]\(#([\w-]+)\)',"\n".join(lines)))-bookmarks.keys()
 if pending_anchor or missing:raise ValueError("缺少目录目标："+str(pending_anchor or missing))
-doc.save(output)
-print(output)
+if not tests_only:
+    doc.save(output)
+    print(output)
 if in_list:web.append("</ul>")
 template=Path(__file__).with_name("PRD阅读版模板.html").read_text(encoding="utf-8")
+if tests_only:
+    navigation = '<a href="chromatic_V1.0_PRD.html#overview">业务索引</a><a href="chromatic_V1.0_Demo.html">演示原型</a><a href="UI风格/界面规则手册.html#ui-acceptance">界面验收</a>'
+else:
+    navigation = ('<a href="#overview">业务索引</a><a data-cases href="chromatic_V1.0_测试用例.html">测试用例</a>'
+                  '<a href="#open">待决事项</a><a class="download" href="chromatic_V1.0_PRD.docx" download>Word 版</a>')
+template=template.replace("{{NAVIGATION}}",navigation)
 page=template.replace("{{TITLE}}",escape(lines[0][2:])).replace("{{CHAPTERS}}","\n".join(chapters))
 page=page.replace("{{CONTENT}}","\n".join(web))
 SOURCE.with_suffix(".html").write_text(page,encoding="utf-8")

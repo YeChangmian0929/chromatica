@@ -1,4 +1,4 @@
-"""在项目本地核对首页、PRD 和流程图。只读，不访问网络。"""
+"""在项目本地核对首页、PRD、独立测试用例和流程图。只读，不访问网络。"""
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
@@ -10,6 +10,7 @@ from lxml import etree, html
 
 ROOT = Path(__file__).resolve().parent.parent
 PRD = ROOT / 'chromatic_V1.0_PRD.md'
+CASES = ROOT / 'chromatic_V1.0_测试用例.md'
 FLOW = ROOT / '视频制作任务流程图'
 DEMO = ROOT / 'chromatic_V1.0_Demo.html'
 
@@ -24,15 +25,35 @@ def equal(a, b, message):
         raise ValueError(message)
 
 
-def verify():
-    source = PRD.read_text(encoding='utf-8')
-    # 编号必须在正文中唯一；历史卷保留当时的写法。
-    ids = re.findall(r'^\| (AC[^ |]+) \|', source, re.M)
+def verify_cases():
+    source = CASES.read_text(encoding='utf-8')
+    rows = []
+    for line in source.splitlines():
+        if line.startswith('| AC'):
+            cells = [value.strip() for value in line.strip('|').split('|')]
+            if len(cells) != 3 or not all(cells):
+                raise ValueError(f'用例行缺少编号、操作或结果：{line[:40]}')
+            rows.append([re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', value).replace('**', '').replace(chr(96), '') for value in cells])
+    ids = [row[0] for row in rows]
     dup = [k for k, n in Counter(ids).items() if n > 1]
     if not ids or dup:
-        raise ValueError('验收编号缺失或重复：' + '、'.join(dup))
+        raise ValueError('用例编号缺失或重复：' + '、'.join(dup))
+    for key in ids:
+        if key.split('.')[0] not in ids:
+            raise ValueError('缺少原用例编号：' + key)
+    web = page(CASES.with_suffix('.html'))
+    records = web.xpath('//main//tbody/tr')
+    equal(ids, [row.get('id') for row in records], '用例编号与网页定位不一致')
+    shown = [[cell.text_content().strip() for cell in row.xpath('td')] for row in records]
+    equal(rows, shown, '用例正文与网页不同，请运行 python3 工具/导出PRD.py --tests-only')
+    return len(ids)
+
+
+def verify():
+    case_count = verify_cases()
+    source = PRD.read_text(encoding='utf-8')
     web = page(PRD.with_suffix('.html'))
-    equal(ids, [x.text_content().strip() for x in web.xpath('//tr/td[1]') if re.fullmatch(r'AC[^ |]+', x.text_content().strip())], '正文验收编号与网页版不一致')
+    equal(web.xpath('//main//tr[starts-with(@id, "AC")]'), [], '详细测试步骤应维护在独立测试用例中')
     version = re.search(r'^版本 V.+$', source, re.M).group()
     equal(web.xpath('//main/p[1]')[0].text_content(), version, '网页修订号与正文不一致')
     with ZipFile(PRD.with_suffix('.docx')) as z:
@@ -49,7 +70,7 @@ def verify():
     overview = FLOW / '流程图总览.html'
     equal(page(index).xpath('//article[@id="v1-0"]//nav/a/@href'), [DEMO.name, PRD.with_suffix('.html').name, overview.relative_to(ROOT).as_posix()], 'V1.0 入口与正式文件不一致')
     refs = 0
-    for f in (index, PRD.with_suffix('.html'), overview):
+    for f in (index, PRD.with_suffix('.html'), CASES.with_suffix('.html'), overview):
         for link in page(f).xpath('//@href | //@src'):
             u = urlsplit(link)
             if u.scheme or u.netloc:
@@ -73,7 +94,7 @@ def verify():
         equal(header[:8], b'\x89PNG\r\n\x1a\n', f'{svg.name} 的 PNG 文件无效')
         width, height = unpack('>II', header[16:])
         equal(width * int(node.get('height')), height * int(node.get('width')), f'{svg.name} 的 PNG 比例不符')
-    print(f'{version}\n{len(ids)} 个唯一验收编号，{len(read)} 个 Word／网页正文段落或单元格，{refs} 处本地引用，{len(rows)} 项流程清单，{len(set(figures))} 对图件通过。')
+    print(f'{version}\n{case_count} 条独立测试用例与网页一致，{len(read)} 个 Word／网页正文段落或单元格，{refs} 处本地引用，{len(rows)} 项流程清单，{len(set(figures))} 对图件通过。')
 
 
 if __name__ == '__main__':

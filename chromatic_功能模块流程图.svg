@@ -8,7 +8,7 @@
 <g data-node="W"><rect x="48" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="66" y="240" font-size="23" font-weight="660" fill="#204e43">我的待办</text>
 <text x="66" y="272" font-size="15" font-weight="450" fill="#365550">待排期、拍摄中分卡进入各自列表。</text>
-<text x="66" y="298" font-size="15" font-weight="450" fill="#365550">招募约模特，管理岗指派拍摄。</text>
+<text x="66" y="298" font-size="15" font-weight="450" fill="#365550">招募约模特并指派拍摄人员。</text>
 </g>
 <g data-node="P"><rect x="409" y="201" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="427" y="240" font-size="23" font-weight="660" fill="#204e43">项目列表与立项</text>
@@ -43,8 +43,8 @@
 <text x="395" y="552" font-size="16" font-weight="450" fill="#365550">从项目进度进入任务；三个库按项目归集内容。</text>
 <g data-node="S"><rect x="48" y="573" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>
 <text x="66" y="612" font-size="23" font-weight="660" fill="#204e43">脚本与脚本库</text>
-<text x="66" y="644" font-size="15" font-weight="450" fill="#365550">首稿建任务；项目负责人审脚本。</text>
-<text x="66" y="670" font-size="15" font-weight="450" fill="#365550">脚本卡进库，侧栏不另设入口。</text>
+<text x="66" y="644" font-size="15" font-weight="450" fill="#365550">首次提审建任务，管理岗批注审核。</text>
+<text x="66" y="670" font-size="15" font-weight="450" fill="#365550">草稿箱续写，驳回改下一版。</text>
 </g>
 <text x="390" y="645" font-size="17" font-weight="600" fill="#376b5c">→</text>
 <g data-node="R"><rect x="409" y="573" width="340" height="125" rx="12" fill="#fff" stroke="#adc4ba"/>

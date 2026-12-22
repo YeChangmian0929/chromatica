@@ -20,6 +20,12 @@
     .reader :focus-visible{outline:2px solid #763c8b;outline-offset:1px}
     .reader .download{margin-left:auto}
     #overview a,main>p:nth-of-type(3) a{display:inline-block}
+    main>p,main>ul{max-width:46em}
+    h2,h3,tr,#overview{scroll-margin-top:12px}
+    .cases td:first-child{width:14%;white-space:nowrap}
+    .cases td:nth-child(2){width:33%}
+    .cases td:first-child a{font-variant-numeric:tabular-nums}
+    @media screen and (min-width:701px){main>p{font-size:17px;line-height:1.85}.reading-list:not(.cases) td:first-child{min-width:8em}}
     .chapters{position:absolute;top:100%;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 72px);overflow:auto;padding:6px;background:#fff;border:1px solid #ded8de;border-radius:0 0 10px 10px;box-shadow:0 10px 26px #40223a16}
     .chapters a{font-weight:500;color:#352733;padding-inline:10px}
     .reading-list tr:target td{background:#fceaf4}
@@ -28,7 +34,8 @@
       .reader nav{font-size:14px;justify-content:space-between;gap:2px;padding-inline:8px}
       .reader .download{margin-left:0}
       .reader summary,.reader nav>a{padding-inline:4px}
-      .reading-list table,.reading-list tbody,.reading-list tr,.reading-list td{display:block;min-width:0}
+      .reading-list{overflow:visible}
+      .reading-list table,.reading-list tbody,.reading-list tr,.reading-list td,.cases td:first-child,.cases td:nth-child(2){display:block;min-width:0;width:100%}
       .reading-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
       .reading-list tr{margin-bottom:12px;border:1px solid #d6d3db;border-radius:8px;overflow:hidden}
       .reading-list td{border:0;background:white;padding:7px 12px}
@@ -41,7 +48,7 @@
 </head>
 <body>
 <header class="reader">
-  <nav aria-label="需求文档导航">
+  <nav aria-label="文档导航">
     <details>
       <summary>目录</summary>
       <div class="chapters">
@@ -49,16 +56,23 @@
 {{CHAPTERS}}
       </div>
     </details>
-    <a href="#overview">业务索引</a>
-    <a href="#acceptance">验收用例</a>
-    <a href="#open">待决事项</a>
-    <a class="download" href="chromatic_V1.0_PRD.docx" download>Word 版</a>
+    {{NAVIGATION}}
   </nav>
 </header>
 <main id="intro">
 {{CONTENT}}
 </main>
 <script>
+  // 历史评审链接保留原验收编号，跳转至现行的独立用例。
+  function followCaseLink() {
+    const cases = document.querySelector('a[data-cases]');
+    const anchor = location.hash;
+    if (cases && /^#(?:acceptance|ac-[a-z]+|AC[\w.-]+)$/.test(anchor)) {
+      location.replace(cases.href + (anchor === '#acceptance' ? '' : anchor));
+    }
+  }
+  followCaseLink();
+  addEventListener('hashchange', followCaseLink);
   const menu = document.querySelector('.reader details');
   document.addEventListener('click', event => {
     if (!event.target.closest('.reader summary')) menu.open = false;
