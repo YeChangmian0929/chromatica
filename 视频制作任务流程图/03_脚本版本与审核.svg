@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1662" viewBox="0 0 1160 1662" role="img" aria-labelledby="title desc" font-family="PingFang SC, Microsoft YaHei, sans-serif">
-<title id="title">脚本版本与审核</title><desc id="desc">V1 保存后计入「脚本中」，首次提审建任务。审核前可返回同版，驳回后改下一版，通过后可复制为新稿。</desc>
+<title id="title">脚本版本与审核</title><desc id="desc">V1 保存后计入「脚本中」。英语、西语、韩语项目每次提审前须补齐译稿，校验失败保留草稿，首次提审成功才建任务。审核前可返回同版，驳回后改下一版，通过后可复制为新稿。</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#357768" stroke-width="1.5"/></marker></defs>
 <rect width="1160" height="1662" fill="#F7F9F6"/><rect width="1160" height="7" fill="#156B60"/>
 <text x="48" y="53" fill="#156B60" font-size="17" font-weight="650">CHROMATIC   /   视频制作</text>
 <text x="962" y="53" fill="#415A58" font-size="17" font-weight="550">流程图   03 / 04</text>
 <text x="48" y="110" fill="#172E33" font-size="42" font-weight="700">脚本版本与审核</text>
-<text x="49" y="151" fill="#415A58" font-size="20" font-weight="400">保存 V1 草稿就计入「我的待办 → 脚本中」。首次提交审核时建立任务，创建人署名编导。</text>
+<text x="49" y="151" fill="#415A58" font-size="20" font-weight="400">英语、西语、韩语项目可先存未译草稿。每次提审前须补齐译稿，校验失败保留当前稿及任务状态。</text>
 <text x="48" y="218" fill="#156B60" font-size="18" font-weight="650">01</text>
 <text x="96" y="218" fill="#172E33" font-size="26" font-weight="650">从首稿到第一次留档</text>
 <rect x="48" y="246" width="316" height="134" rx="12" fill="#fff" stroke="#CBD9D4"/>
@@ -14,25 +14,25 @@
 <text x="68" y="334" fill="#415A58" font-size="17" font-weight="400">V1 草稿归属项目，团队可预览。</text>
 <text x="68" y="357" fill="#415A58" font-size="17" font-weight="400">重复保存只更新这份草稿。</text>
 <rect x="422" y="246" width="316" height="134" rx="12" fill="#fff" stroke="#CBD9D4"/>
-<text x="442" y="281" fill="#172E33" font-size="23" font-weight="650">首次提审，建立任务</text>
-<text x="442" y="311" fill="#415A58" font-size="17" font-weight="400">补全必填项，确认移除</text>
-<text x="442" y="334" fill="#415A58" font-size="17" font-weight="400">未使用的角色。提审后，</text>
-<text x="442" y="357" fill="#415A58" font-size="17" font-weight="400">V1 移出草稿箱，转为待审核。</text>
+<text x="442" y="281" fill="#172E33" font-size="23" font-weight="650">首次提审成功，建立任务</text>
+<text x="442" y="311" fill="#415A58" font-size="17" font-weight="400">核对最新稿，确认移除未用角色。</text>
+<text x="442" y="334" fill="#415A58" font-size="17" font-weight="400">提交成功后，V1 移出草稿箱，</text>
+<text x="442" y="357" fill="#415A58" font-size="17" font-weight="400">转为待审核，提审人署名编导。</text>
 <rect x="796" y="246" width="316" height="134" rx="12" fill="#fff" stroke="#CBD9D4"/>
 <text x="816" y="281" fill="#172E33" font-size="23" font-weight="650">批注与审核</text>
 <text x="816" y="311" fill="#415A58" font-size="17" font-weight="400">内容主管或业务负责人审稿。</text>
 <text x="816" y="334" fill="#415A58" font-size="17" font-weight="400">可选中台词动作添加批注。</text>
-<text x="816" y="357" fill="#415A58" font-size="17" font-weight="400">原文、图片、批注和意见留档。</text>
+<text x="816" y="357" fill="#415A58" font-size="17" font-weight="400">送审稿、图片、批注和意见留档。</text>
 <path d="M368 313 H414" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
 <path d="M742 313 H788" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="48" y="449" fill="#156B60" font-size="18" font-weight="650">02</text>
 <text x="96" y="449" fill="#172E33" font-size="26" font-weight="650">如何继续修改文稿？</text>
-<text x="49" y="481" fill="#415A58" font-size="18" font-weight="400">从草稿箱、脚本列表或版本明细点开草稿，先进入预览。仅创建人可点右上角「编辑脚本」。</text>
+<text x="49" y="481" fill="#415A58" font-size="18" font-weight="400">从草稿箱、脚本列表或版本明细进入预览。默认由创建人撰写，退队后由同角色接手人编辑。</text>
 <rect x="48" y="513" width="500" height="86" rx="12" fill="#F0F5F1" stroke="#CBD9D4"/>
 <rect x="664" y="513" width="448" height="86" rx="12" fill="#F6F4EE" stroke="#DED9CA"/>
 <text x="69" y="551" fill="#156B60" font-size="21" font-weight="650">1</text>
-<text x="108" y="551" fill="#172E33" font-size="23" font-weight="650">当前账号是创建人？</text>
-<text x="108" y="578" fill="#415A58" font-size="17" font-weight="400">创建人与任务编导分开记录。</text>
+<text x="108" y="551" fill="#172E33" font-size="23" font-weight="650">当前账号是撰写人？</text>
+<text x="108" y="578" fill="#415A58" font-size="17" font-weight="400">未完稿件随在办工作一并移交。</text>
 <path d="M550 560 H653" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
 <text x="586" y="551" fill="#415A58" font-size="16" font-weight="600">否</text>
 <text x="683" y="549" fill="#77561D" font-size="20" font-weight="650">按权限阅读或审核</text>
@@ -62,7 +62,7 @@
 <path d="M86 840 v25" fill="none" stroke="#357768" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="103" y="861" fill="#156B60" font-size="15" font-weight="550">是</text>
 <rect x="48" y="874" width="1064" height="76" rx="12" fill="#DBEBE4" stroke="#A8C9BB"/>
-<text x="72" y="907" fill="#156B60" font-size="23" font-weight="650">创建人点「编辑脚本」，在原任务下生成下一版草稿</text>
+<text x="72" y="907" fill="#156B60" font-size="23" font-weight="650">撰写人点「编辑脚本」，在原任务下生成下一版草稿</text>
 <text x="72" y="934" fill="#415A58" font-size="17" font-weight="400">驳回版留档，新版保留批注并同步显示在草稿箱和版本明细中。有修改时每 5 分钟自动保存，离开前补存。</text>
 <text x="48" y="1018" fill="#156B60" font-size="18" font-weight="650">03</text>
 <text x="96" y="1018" fill="#172E33" font-size="26" font-weight="650">「我的待办 → 脚本中」如何计数？</text>
@@ -98,7 +98,7 @@
 <text x="96" y="1448" fill="#172E33" font-size="26" font-weight="650">查看版本与留档</text>
 <path d="M48 1466 H1112" fill="none" stroke="#D4DFD9" stroke-width="2"/>
 <text x="48" y="1494" fill="#156B60" font-size="19" font-weight="650">预览</text>
-<text x="178" y="1494" fill="#172E33" font-size="18" font-weight="400">可查看镜头详情、参考图片、对标视频和批注。修改批注选区的原文时，仅清除工作稿的对应批注。</text>
+<text x="178" y="1494" fill="#172E33" font-size="18" font-weight="400">预览和审核只切换当版可用稿件，旧稿缺译时只看原稿。可查看镜头、参考图片、对标视频及对应批注。</text>
 <path d="M48 1522 H1112" fill="none" stroke="#D4DFD9" stroke-width="2"/>
 <text x="48" y="1550" fill="#156B60" font-size="19" font-weight="650">历史留档</text>
 <text x="178" y="1550" fill="#172E33" font-size="18" font-weight="400">主管和业务负责人可点最新版本的审核结果改审。历史版本只读，每次意见均可在「脚本记录」查看。</text>
