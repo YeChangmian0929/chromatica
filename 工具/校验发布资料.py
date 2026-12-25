@@ -1,4 +1,4 @@
-"""在项目本地核对首页、PRD、独立测试用例和流程图。只读，不访问网络。"""
+"""在项目本地核对首页、PRD、独立测试用例、流程图和埋点方案。只读，不访问网络。"""
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
@@ -11,6 +11,7 @@ from lxml import etree, html
 ROOT = Path(__file__).resolve().parent.parent
 PRD = ROOT / 'chromatic_V1.0_PRD.md'
 CASES = ROOT / 'chromatic_V1.0_测试用例.md'
+TRACKING = ROOT / 'chromatic_V1.0_埋点方案.md'
 FLOW = ROOT / '视频制作任务流程图'
 DEMO = ROOT / 'chromatic_V1.0_Demo.html'
 
@@ -49,8 +50,37 @@ def verify_cases():
     return len(ids)
 
 
+def verify_tracking():
+    source = TRACKING.read_text(encoding='utf-8')
+    web = page(TRACKING.with_suffix('.html'))
+    # 比较逐段文字和单元格，另查正文链接，防止只更新了文字源稿。
+    blocks = []
+    for line in source.splitlines():
+        if not line or line.startswith(('<a id=', '```', '<!--')):
+            continue
+        if line.startswith('|'):
+            if not line.startswith('|---'):
+                blocks.extend(cell.strip() for cell in line.strip('|').split('|'))
+        else:
+            blocks.append(re.sub(r'^(?:#+ |\d+\. |- )', '', line))
+    expected = [re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', block).replace('**', '').replace('`', '').strip()
+                for block in blocks]
+    shown = []
+    for block in web.xpath('//main/*'):
+        if block.tag == 'div':
+            shown.extend(cell.text_content() for cell in block.xpath('.//th | .//td'))
+        elif block.tag in ('ol', 'ul'):
+            shown.extend(item.text_content() for item in block.xpath('li'))
+        else:
+            shown.extend(line.strip() for line in block.text_content().splitlines())
+    message = '埋点方案与网页不同，请运行 python3 工具/导出PRD.py --tracking-only'
+    equal(expected, shown, message)
+    equal(re.findall(r'\]\(([^)]+)\)', source), web.xpath('//main//a/@href'), message)
+
+
 def verify():
     case_count = verify_cases()
+    verify_tracking()
     source = PRD.read_text(encoding='utf-8')
     web = page(PRD.with_suffix('.html'))
     equal(web.xpath('//main//tr[starts-with(@id, "AC")]'), [], '详细测试步骤应维护在独立测试用例中')
@@ -64,19 +94,21 @@ def verify():
     word = [''.join(p.xpath('.//w:t/text()', namespaces=ns)) for p in w.xpath('//w:body//w:p', namespaces=ns)]
     read = [n.text_content() for n in web.xpath('//main//*[self::td or self::th or self::h1 or self::h2 or self::h3 or self::p or self::li]')]
     def clean(s):
-        return ' '.join(s.removeprefix('- ').replace(chr(96), '').split())
+        return ' '.join(re.sub(r'^- ', '', s).replace(chr(96), '').split())
     equal([clean(s) for s in word if s], [clean(s) for s in read if s], 'Word 与网页正文或表格内容不一致')
     index = ROOT / 'index.html'
     overview = FLOW / '流程图总览.html'
-    equal(page(index).xpath('//article[@id="v1-0"]//nav/a/@href'), [DEMO.name, PRD.with_suffix('.html').name, overview.relative_to(ROOT).as_posix()], 'V1.0 入口与正式文件不一致')
+    tracking = TRACKING.with_suffix('.html')
+    entries = [DEMO.name, PRD.with_suffix('.html').name, overview.relative_to(ROOT).as_posix(), tracking.name]
+    equal(page(index).xpath('//article[@id="v1-0"]//nav/a/@href'), entries, 'V1.0 入口与正式文件不一致')
     refs = 0
-    for f in (index, PRD.with_suffix('.html'), CASES.with_suffix('.html'), overview):
+    for f in (index, PRD.with_suffix('.html'), CASES.with_suffix('.html'), overview, tracking):
         for link in page(f).xpath('//@href | //@src'):
             u = urlsplit(link)
             if u.scheme or u.netloc:
                 continue
             dest = (f.parent / unquote(u.path)).resolve() if u.path else f
-            if not dest.is_relative_to(ROOT) or not dest.is_file():
+            if ROOT not in dest.parents or not dest.is_file():
                 raise ValueError(f'{f.name} 缺少本地文件：{link}')
             if u.fragment and dest.suffix == '.html' and dest != DEMO:
                 if not page(dest).xpath('//*[@id=$k]', k=unquote(u.fragment)):
@@ -94,7 +126,7 @@ def verify():
         equal(header[:8], b'\x89PNG\r\n\x1a\n', f'{svg.name} 的 PNG 文件无效')
         width, height = unpack('>II', header[16:])
         equal(width * int(node.get('height')), height * int(node.get('width')), f'{svg.name} 的 PNG 比例不符')
-    print(f'{version}\n{case_count} 条独立测试用例与网页一致，{len(read)} 个 Word／网页正文段落或单元格，{refs} 处本地引用，{len(rows)} 项流程清单，{len(set(figures))} 对图件通过。')
+    print(f'{version}\n埋点方案正文及链接、{case_count} 条独立测试用例与网页一致，{len(read)} 个 Word／网页正文段落或单元格，{refs} 处本地引用，{len(rows)} 项流程清单，{len(set(figures))} 对图件通过。')
 
 
 if __name__ == '__main__':

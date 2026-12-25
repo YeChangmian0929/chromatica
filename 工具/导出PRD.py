@@ -1,4 +1,4 @@
-"""默认从需求正文导出网页和 Word。--tests-only 只从测试用例正文导出测试网页。"""
+"""默认从需求正文导出网页和 Word。测试用例与埋点方案可分别单独导出网页。"""
 import argparse
 from pathlib import Path
 from html import escape
@@ -15,9 +15,19 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent.parent
 cli = argparse.ArgumentParser(description=__doc__)
-cli.add_argument("--tests-only", action="store_true", help="仅更新独立测试用例网页")
-tests_only = cli.parse_args().tests_only
-SOURCE = ROOT / ("chromatic_V1.0_测试用例.md" if tests_only else "chromatic_V1.0_PRD.md")
+mode = cli.add_mutually_exclusive_group()
+mode.add_argument("--tests-only", action="store_true", help="仅更新独立测试用例网页")
+mode.add_argument("--tracking-only", action="store_true", help="仅更新埋点方案网页")
+args = cli.parse_args()
+tests_only = args.tests_only
+tracking = args.tracking_only
+export_word = not (tests_only or tracking)
+name = "PRD"
+if tracking:
+    name = "埋点方案"
+elif tests_only:
+    name = "测试用例"
+SOURCE = ROOT / f"chromatic_V1.0_{name}.md"
 doc = Document()
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -97,7 +107,9 @@ def web_table(rows):
     header = rows[0]
     is_index = header[0] == "演示入口"
     is_acceptance = tests_only and header == ["编号", "场景与操作", "预期结果"]
-    layout = " reading-list" if len(header) <= 4 else ""
+    layout = " reading-list" if tracking or len(header) <= 4 else ""
+    if tracking and header[:2] == ["编号", "动作"]:
+        layout += " events"
     if is_acceptance:
         layout += " cases"
     region = ' id="overview"' if is_index else ""
@@ -186,6 +198,24 @@ while i<len(lines):
     if in_list and not line.startswith("- "):
         web.append("</ul>");in_list=False
     if not line or line.startswith("<!--"):continue
+    if tracking and line.startswith("```"):
+        start = i
+        while i < len(lines) and lines[i].strip() != "```":
+            i += 1
+        if i == len(lines):
+            raise ValueError("代码块未闭合")
+        block = escape("\n".join(lines[start:i]))
+        web.append(f"<pre><code>{block}</code></pre>")
+        i += 1
+        continue
+    if tracking and re.match(r"^\d+\. ", line):
+        web.append("<ol>")
+        i -= 1
+        while i < len(lines) and re.match(r"^\d+\. ", lines[i]):
+            web.append(f"<li>{web_inline(lines[i].split('. ', 1)[1])}</li>")
+            i += 1
+        web.append("</ol>")
+        continue
     anchor=re.fullmatch(r'<a id="([\w-]+)"></a>',line)
     if anchor:
         if pending_anchor:raise ValueError("没有标题的阅读位置："+pending_anchor)
@@ -201,8 +231,13 @@ while i<len(lines):
         after_table=False;continue
     if line.startswith("### "):
         anchor=f' id="{escape(pending_anchor)}"' if pending_anchor else ''
+        if tracking and pending_anchor:
+            chapters.append(f'<a class="subchapter" href="#{escape(pending_anchor)}">{escape(line[4:])}</a>')
         web.append(f'<h3{anchor}>{web_inline(line[4:])}</h3>')
         h=doc.add_paragraph(line[4:],"Heading 2");mark_heading(h);after_table=False;continue
+    if tracking and line.startswith("#### "):
+        web.append(f"<h4>{web_inline(line[5:])}</h4>")
+        continue
     if line.startswith("|"):
         grid=[line]
         while i<len(lines) and lines[i].strip().startswith("|"):grid.append(lines[i].strip());i+=1
@@ -210,7 +245,7 @@ while i<len(lines):
         if len(rows)<2 or not all(re.fullmatch(r':?-+:?',c) for c in rows[1]):raise ValueError("表头缺少分隔行："+line)
         del rows[1]
         if any(len(r)!=len(rows[0]) for r in rows):raise ValueError("表格列数不匹配："+line)
-        if not tests_only:
+        if export_word:
             add_table(rows)
         web.append(web_table(rows))
         after_table=True
@@ -233,12 +268,42 @@ while i<len(lines):
 output=SOURCE.with_suffix(".docx")
 missing=set(k.replace("-","_") for k in re.findall(r'\]\(#([\w-]+)\)',"\n".join(lines)))-bookmarks.keys()
 if pending_anchor or missing:raise ValueError("缺少目录目标："+str(pending_anchor or missing))
-if not tests_only:
+if export_word:
     doc.save(output)
     print(output)
 if in_list:web.append("</ul>")
 template=Path(__file__).with_name("PRD阅读版模板.html").read_text(encoding="utf-8")
-if tests_only:
+if tracking:
+    navigation = ('<a href="index.html#v1-0">版本首页</a><a href="#events">事件字典</a>'
+                  '<a href="#entries">入口对照</a><a href="#checks">验收</a>')
+    # 埋点方案的正文和列表与宽表、示例代码共用版心，窄屏沿用模板的逐行阅读样式。
+    styles = """
+    main,.reader nav{max-width:1220px}
+    main{padding:clamp(24px,3.4vw,48px)}
+    h1{text-wrap:balance}
+    main>p,main>ul,main>ol{max-width:none}
+    main>ol{padding-left:1.6em}
+    li+li{margin-top:.5em}
+    code{font: .91em/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#663455}
+    pre{background:#f7f5f8;border:1px solid #e5dfe6;border-radius:8px;padding:16px;white-space:pre-wrap}
+    .chapters .subchapter{padding-left:24px;font-size:14px}
+    main>p:nth-of-type(2) a{display:inline-block}
+    @media screen and (min-width:701px){
+      .events table{min-width:970px}
+      .events.reading-list:not(.cases) td:first-child{min-width:4em}
+      .events th:nth-child(2){width:10%}
+      .events th:nth-child(3){width:15%}
+      .events th:nth-child(4){width:18%}
+      .events th:nth-child(5){width:25%}
+      .reading-list:not(.events) td:first-child{width:18%}
+    }
+    @media screen and (max-width:700px){
+      main{padding:22px 16px}
+      .reading-list td{overflow-wrap:anywhere}
+    }
+"""
+    template = re.sub(r"(?m)^[ \t]*</style>", styles + "  </style>", template, count=1)
+elif tests_only:
     navigation = '<a href="chromatic_V1.0_PRD.html#overview">业务索引</a><a href="chromatic_V1.0_Demo.html">演示原型</a><a href="UI风格/界面规则手册.html#ui-acceptance">界面验收</a>'
 else:
     navigation = ('<a href="#overview">业务索引</a><a data-cases href="chromatic_V1.0_测试用例.html">测试用例</a>'
