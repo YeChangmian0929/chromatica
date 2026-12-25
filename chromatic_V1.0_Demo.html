@@ -5124,7 +5124,7 @@ function decemberShots(file,story,roles){
  add('Hook',story.opening,lead,firstProp,opening);
  if(file.task==='case-hs-script-case-foam')body[0]='中景';
  add('Body',story.body,partner,moreProps.join('、'),body);
- const insert=decemberInserts[file.id];
+ const insert=decemberInserts[file.id]||(file.version>1&&story.revision);
  if(insert)add('Body',insert,lead,'',['特写','跟随拍摄',body[2]]);
  add('CTA',decemberEndings[story.ending],lead,'',closing);
  const end=shots.at(-1);
@@ -5155,9 +5155,44 @@ function decemberScriptInfo(file,task,story,goods){
  Object.assign(doc,{shots,review:true});
  return {doc,info,products}
 }
-// 新建和升级共用同一套文稿。只匹配内置选题，按版本恢复产品、人选和对标视频。
+// 旧版「重新提审」和「补传脚本」生成随机文件编号，继承示例来源，但没有 seed。
+// 旧的 true 只代表检查过初始文件。按任务和来源识别后续版，不能凭同名或版本号认领。
+const decemberDocumentVersion=2;
+function decemberDocumentSource(file,task,project,entry){
+ if(file.document||file.sampleSource===false||file.archive&&file.archive.sample!==true)return false;
+ const snapshot=file.content?.snapshot;
+ if(!entry||!task?.scheduleSample||!project?.publicBrandCase||project.id!==entry.projectId||
+    project.brand!==entry.spec.brand||snapshot?.brand!==project.brand||
+    !Array.isArray(snapshot.products)||!snapshot.products.length||!snapshot.products.every(p=>p?.gid)||
+    !Array.isArray(snapshot.modelPriorities)||!snapshot.modelPriorities.length||
+    !snapshot.modelPriorities.every(m=>m?.id))return false;
+ if(file.content.customScript||[file,file.content,snapshot].some(row=>'translation' in row||row.annotations?.length))return false;
+ const title=entry.story.title;
+ if((file.feishuTitle||scriptName(file.name))!==title||file.feishuUrl&&file.feishuUrl!==demoScriptUrl)return false;
+ if(file.seed){
+  if(!file.sampleText||file.sampleText===sampleScript(title))return true;
+  // 旧版「冲洗对比」首稿被驳回的原因就是缺少收尾字幕。
+  const ending='10–15 秒　收尾\n回到开场机位，保留两秒定格。';
+  const firstRinse=file.task===rinseCaseId&&file.version===1;
+  return typeof file.sampleText==='string'&&file.sampleText.startsWith(title+'｜演示分镜\n\n00–03 秒　开场\n')&&
+   (file.sampleText.endsWith(ending+'字幕：'+title)||firstRinse&&file.sampleText.endsWith(ending))
+ }
+ return file.sampleSource===true&&file.feishuUrl===demoScriptUrl&&file.version>1&&file.seq===file.version&&
+  file.name===title&&!file.sampleText&&['pending','approved','rejected','reference'].includes(file.review)
+}
+// 新建和升级共用同一套文稿。只补缺稿，按版本恢复产品、人选和对标视频。
 function installDecemberDocuments(s){
- const stories=new Map(decemberProjects.flatMap(p=>p.scripts.map(story=>[story.title,story])));
+ const stories=new Map(),byTitle=new Map();
+ for(const spec of decemberProjects){
+  const projectId='case-'+spec.key;
+  spec.scripts.forEach((story,index)=>{
+   const id=caseTaskIds[spec.key]?.[index]||projectId+'-dec-'+(index+1);
+   const entry={projectId,spec,story};
+   stories.set(id,entry);
+   byTitle.set(story.title,entry)
+  })
+ }
+ const projects=new Map(s.projects.map(p=>[p.id,p]));
  const tasks=new Map(s.tasks.map(t=>[t.id,t]));
  const scripts=s.files.filter(f=>f.kind==='script').sort(newestScript);
  const latest=new Map();
@@ -5168,26 +5203,31 @@ function installDecemberDocuments(s){
  }
  for(const f of scripts){
   if(!latest.has(f.task))latest.set(f.task,f);
-  if(!f.seed||f.sampleSource===false||f.feishuUrl&&f.feishuUrl!==demoScriptUrl)continue;
-  const task=tasks.get(f.task);
-  const name=f.document?.name||f.feishuTitle||scriptName(f.name);
-  const story=stories.get(name);
-  if(!task||!story)continue;
-  if(!f.document){
-   if(f.content?.customScript||!f.content?.snapshot?.products||f.archive&&!f.archive.sample)continue;
-   const {doc,info,products}=decemberScriptInfo(f,task,story,goods);
-   const ids=new Set(doc.models.flatMap(m=>m.priorities));
-   for(const id of ids){
-    if(profiles.has(id))continue;
-    const model=getModel(id,s);
-    if(model)profiles.set(id,writingProfile(model))
-   }
-   doc.resources={goods:products,profiles:[...ids].map(id=>profiles.get(id)).filter(Boolean)};
-   f.document=doc;
-   if(latest.get(f.task)===f)task.scriptInfo=info
+  const task=tasks.get(f.task),project=projects.get(task?.project);
+  // 原编号已被移往其他项目的任务占用时，新生成的样例会避让编号。
+  const entry=stories.get(f.task)||(f.seed&&byTitle.get(task?.name));
+  if(!decemberDocumentSource(f,task,project,entry))continue;
+  // 已维护的场地、道具等按原值保留。用副本生成分镜，不回写用户资料。
+  const preserveInfo=!f.seed||task.scriptInfoRev||f.sourceRevision;
+  const source=preserveInfo?{...f,content:{snapshot:{...f.content.snapshot}}}:f;
+  const {doc,info,products}=decemberScriptInfo(source,task,entry.story,goods);
+  if(preserveInfo)doc.venue=f.content.snapshot.locationSuggestion??doc.venue;
+  const ids=new Set(doc.models.flatMap(m=>m.priorities));
+  for(const id of ids){
+   if(profiles.has(id))continue;
+   const model=getModel(id,s);
+   if(model)profiles.set(id,writingProfile(model))
+  }
+  doc.resources={goods:products,profiles:[...ids].map(id=>profiles.get(id)).filter(Boolean)};
+  // 已升级的库可能已完成三语补译。本轮才生成的文稿按本版镜头直接配译。
+  if(project.language===entry.spec.language)translateDecemberDocument(doc,project.language);
+  f.document=doc;
+  if(latest.get(f.task)===f){
+   if(!preserveInfo)task.scriptInfo=info;
+   if(!task.scriptSource||task.scriptSource.sample&&task.scriptSource.url===demoScriptUrl)
+    task.scriptSource={title:doc.name}
   }
   if(f.version===1&&f.byId)task.scriptCreatorId??=f.byId;
-  if(latest.get(f.task)===f)task.scriptSource={title:f.document.name};
   f.name=scriptArchiveName(f.document);
   f.size=scriptArchive(f.document,{result:f.review,opinion:f.reviewNote||''}).size;
   delete f.feishuTitle;
@@ -5195,7 +5235,7 @@ function installDecemberDocuments(s){
   delete f.sampleSource;
   delete f.sampleText
  }
- s.decemberDocuments=true
+ s.decemberDocuments=decemberDocumentVersion
 }
 
 // 常规案例为送审 V1，唯一补拍参考稿使用自己的编号、上传时间和分镜。
@@ -5260,6 +5300,13 @@ function decemberTranslation(shots,code){
  return {code,shots:translated,edited:false,incomplete:false,needsPack:false}
 }
 
+function translateDecemberDocument(doc,language){
+ const code=shotLanguageCodes[language];
+ if(!code)return;
+ const translation=decemberTranslation(doc.shots,code);
+ if(translation)Object.assign(doc,{projectLanguage:language,translation});
+ return translation
+}
 // 旧版 true 仅表示已处理英、西语。新版仍先逐份校验，已有译稿直接跳过。
 const decemberTranslationVersion=2;
 function installDecemberTranslations(s){
@@ -5282,9 +5329,7 @@ function installDecemberTranslations(s){
     const file=scripts.get(id);
     if(!file||file.task!==taskId)continue;
     if(!originalDecemberScript(file,tasks.get(taskId),project,story,productIds,index,offset+1))continue;
-    const translation=decemberTranslation(file.document.shots,code);
-    if(!translation)continue;
-    Object.assign(file.document,{projectLanguage:spec.language,translation});
+    if(!translateDecemberDocument(file.document,spec.language))continue;
     file.size=scriptArchive(file.document,{result:file.review,opinion:file.reviewNote||''}).size
    }
   }
@@ -5891,6 +5936,10 @@ function readWork(h){
  }
  const productPage=readProductPage(h);if(productPage)return productPage;
  const [root,id,mode,item,...extra]=h.split('/');
+ if(root==='p'&&mode==='edit'&&!item&&!extra.length){
+  const project=state.projects.find(p=>p.id===id);
+  return {type:mayEditProject(project)?'editProject':'restricted'}
+ }
  if(h==='login')return {type:'login'};
  if(h==='orgs')return {type:'orgs'};
  if(h==='orgs/mapping')return {type:'feishuMap'};
@@ -5914,6 +5963,51 @@ function readWork(h){
  if(b&&mode==='edit'&&!item)return {type:'editBrand',name:b.name};
  return {type:'brands',name:b?.name,editor:b&&(mode==='edit'?'editBrand':mode!=='products'?'':gid==='new'?'addGood':b.goods.some(g=>g.id===gid)?'editGood':''),gid}
 }
+// 切换身份时复用页面的访问判断，再核对精确对象。避免路由把失效版本换成别的任务或项目。
+function accountPagePath(h){
+ const [path,search]=h.split('?'),[root,pid,tab,id]=path.split('/');
+ const params=new URLSearchParams(search);
+ if(path==='scripts/write'&&params.has('draft')){
+  // 原撰写人已完成离开补存。新身份可能只能阅读同一份草稿。
+  const draft=params.get('draft'),row=visibleScriptDrafts(params.get('project')).find(r=>r.file.id===draft);
+  if(!row)return;
+  if(!canEditDraft(row.file,row.task))return 'scripts/drafts?'+new URLSearchParams({project:row.project.id,draft})
+ }
+ // 重写指令会新增版本，只能回到它引用的原版，不能用新账号再执行一次。
+ if(path==='scripts/write'&&params.has('revise')){
+  const file=state.files.find(f=>f.kind==='script'&&f.id===params.get('revise'));
+  const task=file&&state.tasks.find(t=>t.id===file.task);
+  if(!task||!seesProject(projectFor(task)))return;
+  return 'p/'+task.project+'/script-preview/'+file.id
+ }
+ const target=readWork(h);
+ if(['restricted','modelMissing','productMissing'].includes(target?.type))return;
+ if(target?.type==='scriptWriter'&&target.pid&&!writingProjects().some(p=>p.id===target.pid))return;
+ if(target?.type==='scriptDrafts'&&target.draft&&!visibleScriptDrafts(target.pid).some(r=>r.file.id===target.draft))return;
+ if(root==='p'&&tab==='script-preview'&&!scriptForProject(pid,id))return;
+ if(root==='p'&&tab==='task'&&!state.tasks.some(t=>t.project===pid&&t.id===id))return;
+ if(path==='list'&&params.get('project')&&!visibleProjects().some(p=>p.id===params.get('project')))return;
+ if(path==='library/script'&&!visibleProjects().length)return;
+ if(target?.type==='rawUpload'||target?.type==='filmUpload'){
+  const t=state.tasks.find(t=>t.id===target.id&&t.project===target.pid);
+  if(!t||!uploadAllowed(target.type==='rawUpload'?'raw':'film',production(t)))return
+ }
+ return h
+}
+function restoreAccountPage(){
+ const previous=history.state;
+ // 先丢弃原账号的表单、筛选和批量选择，再解析依赖历史状态的页面。
+ history.replaceState({screenPos},'');
+ const dest=accountPagePath(currentHash()),next={screenPos};
+ if(dest){
+  for(const key of ['workOrigin','previewFrom','scriptFrom','productFrom','rawFrom','filmFrom']){
+   const path=previous[key];
+   if(path&&accountPagePath(path)===path)next[key]=path
+  }
+  if(previous.libraryOrigin&&visibleProjects().some(p=>p.id===previous.libraryOrigin))next.libraryOrigin=previous.libraryOrigin
+ }
+ history.replaceState(next,'','#'+(dest||accountMenuHome(currentMember())))
+}
 let screenPos=history.state?.screenPos??0,returning=null;
 if(history.state?.screenPos==null)history.replaceState({...history.state,screenPos},'');
 function route(refreshCurrent=false){
@@ -5931,6 +6025,12 @@ function route(refreshCurrent=false){
  }
  if(pos!=null)screenPos=pos;
  else{screenPos++;history.replaceState({...history.state,screenPos},'')}
+ // 后退和前进也只恢复本人的筛选、勾选、工作单及返回定位。
+ const actorId=currentMember()?.id;
+ if(history.state?.viewActor&&history.state.viewActor!==actorId){
+  restoreAccountPage();
+  refreshCurrent=true
+ }
  const previousRoute=isPlaybackPage(page)&&playbackEntryRoute?playbackEntryRoute:routeKey;let h=currentHash();const initial=routeKey===null,legacy=h.match(/^team\/access\/([^/]+)$/);
  if(h==='demo-accounts'){h=actorHome();history.replaceState({screenPos},'','#'+h)}
  const oldPick=/^(projects\/new|p\/[^/]+\/edit)\/products\/pick$/.exec(h);
@@ -5955,6 +6055,7 @@ function route(refreshCurrent=false){
   const allowed=todoModules().has('model');h='library/models';
   history.replaceState({...history.state,todoModel:allowed?{actor:currentMember().id,filters:{status:'pending',ratings:[],gender:'',name:''}}:null},'','#'+h)
  }
+ if(history.state?.viewActor!==actorId)history.replaceState({...history.state,viewActor:actorId},'');
  if(h===routeKey&&refreshCurrent!==true){if(legacy)showMemberAccess(legacy[1]);if(oldPick&&!$('dialog.goods-picker[open]'))$('#pageForm .choose-products')?.click();return}
  hitPicks=null;
  if(pendingLeave)finishLeave(false,false);
@@ -5977,7 +6078,7 @@ function route(refreshCurrent=false){
  const valid=hasProject&&['progress','products','accounts','effects','task','edit','script-preview','published-video','scheduled-video','raw-video','publish-plan'].includes(tab);
  if(mod.open)mod.close();mod.replaceChildren();modalBack=null;dirty=false;pendingLeave=null;
  if(h.split('/')[0]!==routeKey?.split('/')[0])teamSearchTerm='';
- work=readWork(h)||(valid&&tab==='edit'?{type:mayEditProject(state.projects.find(p=>p.id===id))?'editProject':'restricted'}:null);
+ work=readWork(h);
  if(work?.type==='member'&&work.name&&root!==work.section){h=work.section+'/edit/'+encodeURIComponent(work.name);history.replaceState(history.state,'','#'+h)}
  if(root==='brand'&&work?.type==='brands'){
    if(work.name)expandedBrands.add(work.name);
@@ -6225,7 +6326,7 @@ function upgradeProjectCases(s){
 // 一个事务内重读版本、备份旧库、更新样例。并行打开或再次刷新时沿用已保存的选填值。
 async function refreshProjectCases(){
  if(state.brandCasesVersion>=projectCasesVersion){
-  if(!state.decemberShootExamples||!state.decemberDocuments||!state.decemberDrafts||
+  if(!state.decemberShootExamples||!(state.decemberDocuments>=decemberDocumentVersion)||!state.decemberDrafts||
      !(state.decemberTranslations>=decemberTranslationVersion)||pendingRinseDraft(state))await commitStateChange(s=>{
    const draft=pendingRinseDraft(s);
    if(draft)rejectRinseFirstDraft(draft.first,draft.manager);
@@ -6233,7 +6334,7 @@ async function refreshProjectCases(){
     installDecemberShootExamples(s);
     refreshSampleSizes(s)
    }
-   if(!s.decemberDocuments)installDecemberDocuments(s);
+   if(!(s.decemberDocuments>=decemberDocumentVersion))installDecemberDocuments(s);
    installDecemberDrafts(s);
    installDecemberTranslations(s);
    return {}
@@ -6371,19 +6472,24 @@ function demoChoices(){
  }
  return result
 }
+function resetAccountView(){
+ drafts.clear();taskViews.clear();expandedOrgs.clear();expandedBrands.clear();
+ todoView=undefined;returningSheet=null;dirty=false;teamSearchTerm='';
+ indexDates=indexPresetDates('recent');
+ Object.assign(modelFilters,{status:'',name:'',ratings:[],gender:''});
+ modelDirectoryOrder='created';filmSelectionNeedsRefresh=false;savedFilmTask='';savedHitFile=null
+}
 function switchDemo(id){
- if(busy)return;
- if(id===currentMember()?.id){navigate(accountMenuHome(currentMember()));return}
+ if(busy||id===currentMember()?.id)return;
  if(!demoChoices().some(a=>a.id===id))return;
  const change=()=>{
   const actor=demoChoices().find(a=>a.id===id);if(busy||!actor)return;
   demoTourOwner=state.demoOwnerId;sessionMember=id;
   try{sessionStorage.setItem(tourKey,demoTourOwner);sessionStorage.setItem('chromatic-public-demo-session',id)}catch{}
-  drafts.clear();todoView=undefined;returningSheet=null;dirty=false;
-  // 两人都进入我的待办时，也要重新读取新账号可见的数据。
-  history.replaceState({screenPos},'','#'+accountMenuHome(actor));routeKey=null;updateAccountHeader();route()
+  resetAccountView();
+  updateAccountHeader();route(true)
  };
- if(dirty&&($('#pageForm')||$('#writingPage')))confirmLeave(change);else change()
+ if((dirty||work?.sheet?.dirty)&&($('#pageForm')||$('#writingPage')))confirmLeave(change);else change()
 }
 function randomPassword(){const bytes=crypto.getRandomValues(new Uint8Array(18)),chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%+-_';return Array.from(bytes,x=>chars[x%chars.length]).join('')}
 async function openDemoVault(){
@@ -8742,6 +8848,18 @@ $('.skip').addEventListener('click',event=>{
  window.scrollTo(0,0)
 });
 let navOwner=null;
+// 侧栏按当前账号的实际岗位生成可见入口。
+function visibleMenuGroups(){
+ const crew=productionCrew(),todo=todoModules().size>0,settings=isLead();
+ function visible([dest,,,managed]){
+  if(peopleSettingsRoot(dest))return settings;
+  if(dest==='todo')return todo;
+  if(crew)return ['list','library/hits','library/models','library/raw','library/film'].includes(dest);
+  if(dest==='brands')return mayMaintainProducts();
+  return !managed||isTeamAdmin()
+ }
+ return menuGroups.map(group=>({...group,items:group.items.filter(visible)})).filter(group=>group.items.length)
+}
 function currentMenu(){
  if(['orgs','orgSheet','feishuMap'].includes(work?.type))return 'orgs';if(['team','member'].includes(work?.type))return 'team';
  if(work?.type==='publishPlan')return 'todo';
@@ -8760,11 +8878,10 @@ function currentMenu(){
 }
 function syncNav(){
  if(work?.type==='login'){nav.replaceChildren();navOwner=null;return}
- const admin=isTeamAdmin(),products=mayMaintainProducts(),crew=productionCrew(),todo=todoModules().size>0,settings=isLead();
- const key=[currentMember()?.id,admin,products,crew,todo,settings].join(':');
- if(navOwner!==key){navOwner=key;nav.innerHTML=menuGroups.map(({label,items,expanded},i)=>{
-  const entries=items.filter(([dest,,,managed])=>peopleSettingsRoot(dest)?settings:dest==='todo'?todo:crew?['list','library/hits','library/models','library/raw','library/film'].includes(dest):dest==='brands'?products:!managed||admin);if(!entries.length)return '';
-  const links=entries.map(([dest,title,symbol])=>{
+ const groups=visibleMenuGroups();
+ const key=[currentMember()?.id,...groups.flatMap(group=>group.items.map(([dest])=>dest))].join(':');
+ if(navOwner!==key){navOwner=key;nav.innerHTML=groups.map(({label,items,expanded},i)=>{
+  const links=items.map(([dest,title,symbol])=>{
    const content=ico(symbol)+'<span>'+title+'</span>';
    return dest?'<a class="nav-entry" href="#'+dest+'" data-dest="'+dest+'">'+content+'</a>':'<button type="button" class="nav-entry" disabled>'+content+'<small class="nav-status">待开发</small></button>'
   }).join('');
@@ -10862,8 +10979,11 @@ document.addEventListener('submit',async e=>{
    const fd=new FormData(f),email=canonicalEmail(fd.get('email')),a=state.memberAccounts.find(a=>a.email===email),btn=f.querySelector('[type=submit]');busy=true;btn.disabled=true;btn.textContent='正在登录…';
    try{
      if(!a?.secret||await readPassword(a)!==String(fd.get('password')))throw Error('邮箱或密码不正确。');
+     const fromPage=history.state?.loginFrom===currentMember().id&&screenPos>0;
      demoTourOwner='';sessionMember=a.id;try{sessionStorage.removeItem(tourKey);sessionStorage.setItem('chromatic-public-demo-session',a.id)}catch{}
-     drafts.clear();dirty=false;busy=false;updateAccountHeader();navigate(actorHome());toast('已登录：'+a.name)
+     resetAccountView();busy=false;updateAccountHeader();
+     if(fromPage)history.back();else navigate(actorHome());
+     toast('已登录：'+a.name)
    }catch(err){error(err.message||'登录失败，请重试。')}finally{busy=false;btn.disabled=false;btn.textContent='登录'}
    return
  }
@@ -12555,9 +12675,11 @@ function leaveScriptPreview(){
  const dest=t?'p/'+project+'/task/'+t.id:libraryPath('script',project);
  history.replaceState({...history.state,workOrigin:libraryPath('script',project)},'','#'+dest);route()
 }
-function fileForPreview(){
- const id=routeKey.split('/')[3];return state.files.find(f=>f.id===id&&f.kind==='script'&&taskBy(f.task))
+function scriptForProject(pid,id){
+ const file=state.files.find(f=>f.id===id&&f.kind==='script');
+ return file&&state.tasks.some(t=>t.id===file.task&&t.project===pid)?file:undefined
 }
+function fileForPreview(){return scriptForProject(project,routeKey.split('/')[3])}
 function bindFloatingVideo(root,player){
  const box=root.querySelector('.sp-float'),handle=box.querySelector('.sp-grip'),toggle=box.querySelector('.sp-toggle'),body=box.querySelector('.sp-float-body');
  let position=null,drag=null;
@@ -12842,7 +12964,7 @@ function renderScriptPreview(banner){
 
 async function resourceBlob(f,t){
  if(f.demoReel&&shelfReels[f.demoReel])return new Blob([Uint8Array.from(atob(shelfReels[f.demoReel].v),c=>c.charCodeAt(0))],{type:'video/webm'});
- if(f.kind==='script'&&f.seed&&f.document&&(!f.archive||f.archive.sample)){
+ if(f.kind==='script'&&f.document&&(f.archive?.sample===true||f.seed&&!f.archive)){
   return scriptArchive(f.document,{result:f.review,opinion:f.reviewNote||''})
  }
  if(f.archive)return db?await idbReq(db.transaction('files').objectStore('files').get(f.archive.id)):mem.get(f.archive.id);
@@ -13456,7 +13578,8 @@ const decemberProjects=[
     body:['短线接成弧', '用短线连接两点，再用唇釉填色', '두 점을 먼저 찍고 안쪽을 채워요.']},
    {numbers:[5], title:'润唇油刷头取量特写', scene:'浅灰背景', props:'白色瓷碟', ending:'唇油',
     opening:['刷头带出多少油', '慢慢抽出刷头，停在瓶口上方', '한 번에 이만큼이나 묻어나와요.'],
-    body:['只留刷尖一滴', '侧面对准刷头，沿瓶口刮去一面余量', '한쪽만 덜어 내면 끝에 한 방울이 남아요.']},
+    body:['只留刷尖一滴', '侧面对准刷头，沿瓶口刮去一面余量', '한쪽만 덜어 내면 끝에 한 방울이 남아요.'],
+    revision:['手腕转半圈看刷头背面', '手指捏住管盖慢转半圈，白色瓷碟衬在下方，拍清刮过的一面和刷尖的油滴。', '이렇게 돌려 보면 덜어 낸 쪽과 끝에 맺힌 한 방울이 보여요.']},
    {numbers:[1,4], title:'定妆前后看唇面光泽', scene:'窗边镜前', props:'手镜、唇刷', ending:'唇妆定妆',
     opening:['给唇面留一条亮线', '薄涂水光唇釉，头部保持不动', '픽서를 바르면 이 빛이 어떻게 달라질까요?'],
     body:['原位对照反光', '按说明涂唇妆定妆液，同角度再拍', '바르기 전과 후를 나란히 볼게요.']},
@@ -14776,6 +14899,8 @@ const decemberShotText = {
     "慢慢抽出刷头，停在瓶口上方": "팁을 천천히 꺼내 용기 입구 바로 위에서 멈춘다.",
     "只留刷尖一滴": "팁 끝에 한 방울만 남기기",
     "侧面对准刷头，沿瓶口刮去一面余量": "팁을 옆에서 잡고 한쪽 면에 묻은 오일을 용기 입구에 덜어 낸다.",
+    "手腕转半圈看刷头背面": "손목을 반 바퀴 돌려 팁 뒷면 보여 주기",
+    "手指捏住管盖慢转半圈，白色瓷碟衬在下方，拍清刮过的一面和刷尖的油滴。": "흰 도자기 접시를 아래에 받치고 뚜껑을 잡아 천천히 반 바퀴 돌린다. 덜어 낸 면과 팁 끝에 맺힌 오일 한 방울을 선명하게 담는다.",
     "追一条透明亮线": "투명한 빛줄기 따라가기",
     "刷头收回管内，侧光沿唇油表面缓慢掠过。": "팁을 용기에 다시 넣고 옆에서 비춘 빛이 립 오일 표면을 천천히 스치게 한다.",
     "给唇面留一条亮线": "입술 위로 길게 빛 한 줄",
